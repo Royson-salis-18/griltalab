@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Flame, Gift, Menu, ShoppingBag, X } from 'lucide-react';
+import { Flame, Gift, LockKeyhole, Menu, ShoppingBag, X } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 import { CustomerView } from './components/CustomerView';
 import { BagDrawer, CheckoutModal, DishModal, ReceiptModal, RewardsModal, type CartItem } from './components/Modals';
+import { StaffAuthModal } from './components/StaffAuthModal';
 import { StaffPortal } from './components/StaffPortal';
 import { startingPrice, VARIANT_BY_KEY, type Dish } from './data/catalog';
+import { clearStaffSession, hasValidStaffSession, sanitizeText, type StaffRole } from './lib/security';
 import {
   createSampleSeed,
   KEYS,
@@ -22,7 +24,26 @@ import {
 
 export default function App() {
   const [view, setView] = useState<ViewMode>('customer');
+  const [authTarget, setAuthTarget] = useState<StaffRole | null>(null);
   const [mobileNav, setMobileNav] = useState(false);
+
+  const requestViewSwitch = (next: ViewMode) => {
+    if (next === 'customer') {
+      setView('customer');
+      return;
+    }
+    if (hasValidStaffSession(next)) {
+      setView(next);
+    } else {
+      setAuthTarget(next);
+    }
+  };
+
+  const lockStaffPortal = () => {
+    clearStaffSession();
+    setView('customer');
+    toast.success('Staff portal locked');
+  };
 
   const [orders, setOrders] = useState<OrderRecord[]>(() => {
     const saved = loadStore<OrderRecord[]>(KEYS.orders, []);
@@ -94,34 +115,40 @@ export default function App() {
     const q = quoteOrder(lines, phone, orders, members, boost);
     const mem = phone ? members[phone] : undefined;
     const used = redeem && mem ? Math.min(mem.points || 0, Math.floor(q.subtotal * 0.2)) : 0;
-    const disc = Math.min(q.subtotal, used + Math.max(0, extraDiscount));
+    const safeExtraDisc = Math.min(q.subtotal, Math.max(0, Number(extraDiscount) || 0));
+    const disc = Math.min(q.subtotal, used + safeExtraDisc);
     const nextSeq = loadStore<number>(KEYS.seq, 105) + 1;
     saveStore(KEYS.seq, nextSeq);
+
+    const safeName = sanitizeText(name, 80) || 'Guest';
+    const safeAddress = sanitizeText(address, 200);
 
     const newOrder: OrderRecord = {
       no: `GT${nextSeq}`,
       at: new Date().toISOString(),
-      name: name || 'Guest',
+      name: safeName,
       phone: phone || '',
       type,
       pay,
-      address,
+      address: safeAddress,
       channel,
       status: channel === 'counter' ? 'Completed' : 'New',
       lines: lines.map((l) => {
         const v = !l.isCustom ? VARIANT_BY_KEY[l.key] : undefined;
+        const safeQty = Math.max(1, Math.min(99, Math.round(Number(l.qty) || 1)));
+        const safePrice = v ? v.price : Math.max(0, Math.min(50000, Number(l.price) || 0));
         return {
           key: l.key,
-          qty: l.qty,
-          name: v ? v.title : l.name || 'Extra',
-          price: v ? v.price : Number(l.price) || 0,
-          catName: v ? v.catName : l.catName || 'Extras',
+          qty: safeQty,
+          name: v ? v.title : sanitizeText(l.name || 'Extra', 80) || 'Extra',
+          price: safePrice,
+          catName: v ? v.catName : sanitizeText(l.catName || 'Extras', 40) || 'Extras',
           isCustom: l.isCustom,
         };
       }),
       subtotal: q.subtotal,
       used,
-      extraDiscount,
+      extraDiscount: safeExtraDisc,
       total: Math.max(0, q.subtotal - disc),
       earned: q.earned,
       bonuses: q.bonuses,
@@ -184,7 +211,7 @@ export default function App() {
               {(['cashier', 'admin'] as const).map((mode) => (
                 <button
                   key={mode}
-                  onClick={() => setView(mode)}
+                  onClick={() => requestViewSwitch(mode)}
                   className={`rounded-full px-4 py-1.5 text-xs font-bold capitalize ${
                     view === mode ? 'bg-gradient-to-r from-[#ffd98f] to-[#ff6a2b] text-[#1a0c03]' : 'text-[var(--mut)]'
                   }`}
@@ -192,7 +219,15 @@ export default function App() {
                   {mode === 'cashier' ? 'Cashier POS' : 'Admin'}
                 </button>
               ))}
-            </div>
+              {view !== 'customer' && (
+              <button
+                onClick={lockStaffPortal}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/5 px-3 py-2 text-xs font-bold text-[var(--gold)] hover:border-[var(--gold)]"
+              >
+                <LockKeyhole className="size-3.5" /> Lock
+              </button>
+            )}
+          </div>
           )}
 
           <div className="flex items-center gap-2">
@@ -210,16 +245,24 @@ export default function App() {
                 >
                   <ShoppingBag className="size-3.5" /> Bag {cartCount}
                 </button>
-                <button onClick={() => setView('cashier')} className="hidden rounded-full border border-[var(--line)] px-3 py-2 text-xs font-bold text-[var(--mut)] hover:border-[var(--gold)] md:inline-flex">
+                <button onClick={() => requestViewSwitch('cashier')} className="hidden rounded-full border border-[var(--line)] px-3 py-2 text-xs font-bold text-[var(--mut)] hover:border-[var(--gold)] md:inline-flex">
                   Cashier
                 </button>
-                <button onClick={() => setView('admin')} className="hidden rounded-full border border-[var(--line)] px-3 py-2 text-xs font-bold text-[var(--mut)] hover:border-[var(--gold)] md:inline-flex">
+                <button onClick={() => requestViewSwitch('admin')} className="hidden rounded-full border border-[var(--line)] px-3 py-2 text-xs font-bold text-[var(--mut)] hover:border-[var(--gold)] md:inline-flex">
                   Admin
                 </button>
                 <button onClick={() => setMobileNav(!mobileNav)} className="grid size-9 place-items-center rounded-full border border-[var(--line)] lg:hidden">
                   {mobileNav ? <X className="size-4" /> : <Menu className="size-4" />}
                 </button>
               </>
+            )}
+            {view !== 'customer' && (
+              <button
+                onClick={lockStaffPortal}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/5 px-3 py-2 text-xs font-bold text-[var(--gold)] hover:border-[var(--gold)]"
+              >
+                <LockKeyhole className="size-3.5" /> Lock
+              </button>
             )}
           </div>
         </div>
@@ -240,7 +283,7 @@ export default function App() {
             <button
               onClick={() => {
                 setMobileNav(false);
-                setView('cashier');
+                requestViewSwitch('cashier');
               }}
               className="border-b border-[var(--line)] py-3 text-left text-sm font-bold text-[var(--gold)]"
             >
@@ -249,12 +292,20 @@ export default function App() {
             <button
               onClick={() => {
                 setMobileNav(false);
-                setView('admin');
+                requestViewSwitch('admin');
               }}
               className="py-3 text-left text-sm font-bold text-[var(--gold)]"
             >
               Admin Analytics →
             </button>
+            {view !== 'customer' && (
+              <button
+                onClick={lockStaffPortal}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/5 px-3 py-2 text-xs font-bold text-[var(--gold)] hover:border-[var(--gold)]"
+              >
+                <LockKeyhole className="size-3.5" /> Lock
+              </button>
+            )}
           </div>
         )}
       </header>
@@ -265,16 +316,28 @@ export default function App() {
           onOpenDish={setActiveDish}
           onOpenRewards={() => setRewardsOpen(true)}
           onOpenCart={() => setCartOpen(true)}
-          onSwitchView={setView}
+          onSwitchView={requestViewSwitch}
           orders={orders}
           bookings={bookings}
-          onAddBooking={(b) => setBookings((prev) => [{ ...b, id: `BK-${Date.now()}`, status: 'Requested' }, ...prev])}
+          onAddBooking={(b) =>
+            setBookings((prev) => [
+              {
+                ...b,
+                name: sanitizeText(b.name, 80) || 'Guest',
+                note: sanitizeText(b.note, 250),
+                id: `BK-${Date.now()}`,
+                status: 'Requested',
+              },
+              ...prev,
+            ])
+          }
           cartCount={cartCount}
         />
       ) : (
         <StaffPortal
           view={view}
-          onSwitchView={setView}
+          onSwitchView={requestViewSwitch}
+          onLockPortal={lockStaffPortal}
           orders={orders}
           members={members}
           bookings={bookings}
@@ -364,6 +427,14 @@ export default function App() {
       />
 
       <ReceiptModal order={receiptOrder} onClose={() => setReceiptOrder(null)} />
+      <StaffAuthModal
+        targetRole={authTarget}
+        onClose={() => setAuthTarget(null)}
+        onSuccess={(role) => {
+          setAuthTarget(null);
+          setView(role);
+        }}
+      />
       <Toaster theme="dark" position="bottom-right" />
     </div>
   );

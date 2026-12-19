@@ -1,4 +1,5 @@
 import { VARIANT_BY_KEY, VARIANTS } from '../data/catalog';
+import { computeIntegrityTag, safeJsonParse } from './security';
 
 export type ViewMode = 'customer' | 'cashier' | 'admin';
 export type OrderStatus = 'New' | 'Preparing' | 'Ready' | 'Completed' | 'Cancelled';
@@ -76,10 +77,20 @@ export const KEYS = {
 export const phoneOf = (s: string) => String(s || '').replace(/\D/g, '').slice(-10);
 export const todayStr = () => new Date().toLocaleDateString('en-CA');
 
+const SIGNED_KEYS = new Set([KEYS.orders, KEYS.members, KEYS.boost, KEYS.seq]);
+
 export function loadStore<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
+    if (!raw) return fallback;
+    if (SIGNED_KEYS.has(key)) {
+      const sig = localStorage.getItem(`${key}_sig`);
+      if (sig && sig !== computeIntegrityTag(raw)) {
+        // Tampered data detected — reset to safe fallback
+        return fallback;
+      }
+    }
+    return safeJsonParse<T>(raw, fallback);
   } catch {
     return fallback;
   }
@@ -87,7 +98,11 @@ export function loadStore<T>(key: string, fallback: T): T {
 
 export function saveStore<T>(key: string, value: T): void {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    const raw = JSON.stringify(value);
+    localStorage.setItem(key, raw);
+    if (SIGNED_KEYS.has(key)) {
+      localStorage.setItem(`${key}_sig`, computeIntegrityTag(raw));
+    }
   } catch {
     // ignore quota errors
   }
