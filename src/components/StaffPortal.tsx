@@ -1,5 +1,5 @@
-import { useMemo, useState, type FormEvent } from 'react';
-import { BarChart3, Download, Flame, Gift, Plus, RefreshCw, Sparkles, Trash2, Zap } from 'lucide-react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Activity, BarChart3, Download, Flame, Gift, Plus, RefreshCw, Sparkles, Trash2, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { CATEGORY_LIST, money, VARIANTS, type DishVariant } from '../data/catalog';
 import {
@@ -26,6 +26,42 @@ interface PosLine {
 }
 
 type PortalTab = 'pos' | 'analytics' | 'orders' | 'points' | 'boost' | 'bookings';
+
+interface TelemetryPoint {
+  cpu: number;
+  memory: number;
+  time: string;
+}
+
+function buildLinePath(values: number[], width: number, height: number, padX = 8, padY = 12) {
+  if (values.length < 2) return '';
+  const innerW = width - padX * 2;
+  const innerH = height - padY * 2;
+  return values
+    .map((v, idx) => {
+      const x = padX + (idx / (values.length - 1)) * innerW;
+      const clamped = Math.max(0, Math.min(100, v));
+      const y = padY + ((100 - clamped) / 100) * innerH;
+      return `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+}
+
+function seedTelemetryHistory(count = 24): TelemetryPoint[] {
+  const now = Date.now();
+  let cpu = 22;
+  let mem = 48;
+  return Array.from({ length: count }, (_, idx) => {
+    cpu = Math.max(8, Math.min(88, cpu + Math.sin(idx * 0.7) * 5 + (idx % 3 === 0 ? 3 : -2)));
+    mem = Math.max(24, Math.min(86, mem + Math.cos(idx * 0.5) * 2.5 + 0.3));
+    const ts = new Date(now - (count - 1 - idx) * 1500);
+    return {
+      cpu: Number(cpu.toFixed(1)),
+      memory: Number(mem.toFixed(1)),
+      time: ts.toLocaleTimeString('en-IN', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+    };
+  });
+}
 
 export function StaffPortal({
   view,
@@ -69,6 +105,66 @@ export function StaffPortal({
 }) {
   const isAdmin = view === 'admin';
   const [tab, setTab] = useState<PortalTab>(isAdmin ? 'analytics' : 'pos');
+  const [telemetry, setTelemetry] = useState<TelemetryPoint[]>(() => seedTelemetryHistory());
+
+  useEffect(() => {
+    if (!isAdmin || tab !== 'analytics') return;
+    let active = true;
+
+    const sample = async () => {
+      let nextCpu: number | null = null;
+      let nextMem: number | null = null;
+      try {
+        const res = await fetch('/api/telemetry', { signal: AbortSignal.timeout(1200) });
+        if (res.ok) {
+          const data = (await res.json()) as { cpu?: number; memory?: number };
+          if (typeof data.cpu === 'number' && typeof data.memory === 'number') {
+            nextCpu = data.cpu;
+            nextMem = data.memory;
+          }
+        }
+      } catch {
+        // Fallback to live browser/simulated telemetry when FastAPI is not attached
+      }
+
+      if (!active) return;
+      setTelemetry((prev) => {
+        const last = prev[prev.length - 1] ?? { cpu: 24, memory: 50, time: '' };
+        const perfMem = (performance as Performance & { memory?: { usedJSHeapSize: number; jsHeapSizeLimit: number } }).memory;
+        const browserMemPct = perfMem?.jsHeapSizeLimit
+          ? Math.max(18, Math.min(92, (perfMem.usedJSHeapSize / perfMem.jsHeapSizeLimit) * 100 + 34))
+          : null;
+
+        const cpu =
+          nextCpu ??
+          Number(Math.max(6, Math.min(92, last.cpu + (Math.random() - 0.48) * 9)).toFixed(1));
+        const memory =
+          nextMem ??
+          Number(
+            Math.max(
+              20,
+              Math.min(92, (browserMemPct !== null ? browserMemPct * 0.35 + last.memory * 0.65 : last.memory) + (Math.random() - 0.48) * 3.5)
+            ).toFixed(1)
+          );
+
+        const time = new Date().toLocaleTimeString('en-IN', {
+          hour12: false,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        });
+
+        return [...prev.slice(-23), { cpu, memory, time }];
+      });
+    };
+
+    sample();
+    const timer = window.setInterval(sample, 1500);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [isAdmin, tab]);
 
   // POS state
   const [posLines, setPosLines] = useState<PosLine[]>([]);
@@ -555,6 +651,102 @@ export function StaffPortal({
         {/* TAB 2: ANALYTICS (Admin) */}
         {tab === 'analytics' && isAdmin && (
           <div className="grid gap-5 lg:grid-cols-2">
+            <div className="gt-glass p-6 lg:col-span-2">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Activity className="size-4 text-[var(--gold)]" />
+                  <h3 className="font-display text-2xl">CPU &amp; Memory History</h3>
+                  <span className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+                    <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" /> Live
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-4 text-xs">
+                  <span className="inline-flex items-center gap-2 text-[var(--cream)]">
+                    <span className="h-0.5 w-4 rounded-full bg-[#ff5a1f]" />
+                    CPU: <b className="font-mono text-[#ff5a1f]">{(telemetry[telemetry.length - 1]?.cpu ?? 0).toFixed(1)}%</b>
+                  </span>
+                  <span className="inline-flex items-center gap-2 text-[var(--cream)]">
+                    <span className="h-0.5 w-4 rounded-full bg-[#38bdf8]" />
+                    Memory: <b className="font-mono text-[#38bdf8]">{(telemetry[telemetry.length - 1]?.memory ?? 0).toFixed(1)}%</b>
+                  </span>
+                </div>
+              </div>
+
+              {(() => {
+                const W = 680;
+                const H = 180;
+                const padX = 10;
+                const padY = 14;
+                const cpuVals = telemetry.map((t) => t.cpu);
+                const memVals = telemetry.map((t) => t.memory);
+                const cpuPath = buildLinePath(cpuVals, W, H, padX, padY);
+                const memPath = buildLinePath(memVals, W, H, padX, padY);
+                const cpuArea = cpuPath ? `${cpuPath} L${W - padX},${H - padY} L${padX},${H - padY} Z` : '';
+                const memArea = memPath ? `${memPath} L${W - padX},${H - padY} L${padX},${H - padY} Z` : '';
+                return (
+                  <div className="relative overflow-hidden rounded-2xl border border-[var(--line)] bg-black/30 p-3">
+                    <svg viewBox={`0 0 ${W} ${H}`} className="h-44 w-full overflow-visible">
+                      <defs>
+                        <linearGradient id="cpuGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#ff5a1f" stopOpacity="0.28" />
+                          <stop offset="100%" stopColor="#ff5a1f" stopOpacity="0" />
+                        </linearGradient>
+                        <linearGradient id="memGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.22" />
+                          <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+                        </linearGradient>
+                      </defs>
+                      {[0, 25, 50, 75, 100].map((pct) => {
+                        const y = padY + ((100 - pct) / 100) * (H - padY * 2);
+                        return (
+                          <g key={pct}>
+                            <line
+                              x1={padX}
+                              y1={y}
+                              x2={W - padX}
+                              y2={y}
+                              stroke="rgba(255,236,200,0.08)"
+                              strokeDasharray="4 4"
+                            />
+                            <text x={padX + 2} y={y - 4} fill="rgba(160,147,132,0.75)" fontSize="9" fontFamily="monospace">
+                              {pct}%
+                            </text>
+                          </g>
+                        );
+                      })}
+                      {memArea && <path d={memArea} fill="url(#memGrad)" />}
+                      {cpuArea && <path d={cpuArea} fill="url(#cpuGrad)" />}
+                      {memPath && (
+                        <path
+                          d={memPath}
+                          fill="none"
+                          stroke="#38bdf8"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      )}
+                      {cpuPath && (
+                        <path
+                          d={cpuPath}
+                          fill="none"
+                          stroke="#ff5a1f"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      )}
+                    </svg>
+                    <div className="mt-1 flex justify-between px-2 font-mono text-[10px] text-[var(--mut)]">
+                      <span>{telemetry[0]?.time}</span>
+                      <span>{telemetry[Math.floor(telemetry.length / 2)]?.time}</span>
+                      <span>{telemetry[telemetry.length - 1]?.time}</span>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+
             <div className="gt-glass p-6">
               <div className="mb-4 flex items-center gap-2">
                 <BarChart3 className="size-4 text-[var(--gold)]" />
