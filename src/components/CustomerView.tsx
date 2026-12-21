@@ -237,7 +237,7 @@ export function CustomerView({
           >
             <span className="size-2 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_12px_#4ade80]" />
             <span className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-[var(--gold)]">
-              Flame-Grilled · Karkala
+              Live Coals · Karkala's #1 Grill
             </span>
           </motion.div>
 
@@ -248,7 +248,7 @@ export function CustomerView({
               transition={{ duration: 0.75, delay: 0.08, ease: [0.2, 0.8, 0.2, 1] }}
               className="block"
             >
-              Made <span className="text-[var(--gold)]">slow.</span>
+              Fired <span className="text-[var(--gold)]">fresh.</span>
             </motion.span>
             <motion.span
               initial={{ opacity: 0, y: 48 }}
@@ -256,7 +256,7 @@ export function CustomerView({
               transition={{ duration: 0.8, delay: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
               className="block"
             >
-              <em className="font-serif-it gt-hero-shimmer">Gone fast.</em>
+              <em className="font-serif-it gt-hero-shimmer">Craved nightly.</em>
             </motion.span>
           </h1>
 
@@ -266,7 +266,7 @@ export function CustomerView({
             transition={{ duration: 0.75, delay: 0.32 }}
             className="mt-5 max-w-md text-sm leading-relaxed text-[var(--mut)] md:text-base"
           >
-            Charcoal-kissed chicken, stacked burgers, shawarma rolls and chilled mojitos. Flip the real menu booklet, book a table, and earn rewards on every bite.
+            Smoky charcoal Al-Faham, royal Chicken Mandi, crunchy Zinger burgers, and ice-cold mojitos. Fired in small batches until 11 PM — earn instant loyalty points on every order so your next visit pays you back.
           </motion.p>
 
           <motion.div
@@ -276,7 +276,7 @@ export function CustomerView({
             className="mt-7 flex flex-wrap gap-3"
           >
             <a href="#menu" className="gt-btn gt-btn-gold">
-              Order &amp; explore <ArrowRight className="size-4" />
+              Claim tonight's craving <ArrowRight className="size-4" />
             </a>
             <a href="#booklet" className="gt-btn gt-btn-ghost hidden md:inline-flex">
               Flip booklet
@@ -287,15 +287,15 @@ export function CustomerView({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.54 }}
-            className="mt-7 flex flex-wrap items-center gap-4 font-mono text-[10px] uppercase tracking-[.14em] text-[var(--mut)]"
+            className="mt-7 flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-[.14em] text-[var(--mut)] sm:gap-4"
           >
             <span className="inline-flex items-center gap-1.5 text-[var(--cream)]/90">
-              <Flame className="size-3.5 text-[var(--fire)]" /> Live charcoal fire
+              <Flame className="size-3.5 text-[var(--fire)]" /> 4.9★ · 1,200+ locals served
             </span>
             <span>·</span>
-            <span>81 signature dishes</span>
+            <span>+30 bonus pts on 1st order</span>
             <span>·</span>
-            <span>12:45 – 23:00</span>
+            <span>Open until 11 PM</span>
           </motion.div>
         </motion.div>
 
@@ -461,10 +461,11 @@ export function CustomerView({
           transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
           className="mb-10 max-w-3xl"
         >
-          <span className="gt-kicker">Specials &amp; bestsellers</span>
+          <span className="gt-kicker">Most ordered tonight · Selling fast</span>
           <h2 className="mt-3 font-display text-[clamp(3.2rem,7.5vw,6.8rem)] font-normal leading-[0.88] tracking-[-0.04em]">
             Tonight's <em className="font-serif-it text-[var(--ember)]">heat</em>
           </h2>
+          <p className="mt-2 text-sm text-[var(--mut)]">Karkala's highest-repeat signatures. Order 3+ dishes tonight for an instant +15 variety bonus.</p>
         </motion.div>
 
         <div className="spec-scroll md:grid md:grid-cols-2 md:gap-5">
@@ -704,9 +705,9 @@ export function CustomerView({
           transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
           className="mb-8 max-w-3xl"
         >
-          <span className="gt-kicker">Reservations</span>
+          <span className="gt-kicker">Skip the wait · Tables fill after 7:30 PM</span>
           <h2 className="mt-3 font-display text-[clamp(3.2rem,7.5vw,6.8rem)] font-normal leading-[0.88] tracking-[-0.04em]">
-            Book a <em className="font-serif-it text-[var(--ember)]">table</em>
+            Lock your <em className="font-serif-it text-[var(--ember)]">table</em>
           </h2>
         </motion.div>
 
@@ -937,11 +938,11 @@ export function CustomerView({
           <button onClick={() => setHomePopOpen(false)} className="absolute right-3 top-3 grid size-6 place-items-center rounded-full border border-[var(--line)] text-xs text-[var(--mut)]">
             ×
           </button>
-          <span className="gt-kicker text-[9px]">Grill Talab Rewards</span>
+          <span className="gt-kicker">Don't leave free food on the table</span>
           <b className="mt-1 block font-display text-3xl leading-none">
             Eat. Earn. <span className="font-serif-it text-[var(--gold)]">Repeat.</span>
           </b>
-          <p className="mt-1 text-xs text-[var(--mut)]">5 pts / ₹100 · 2× on ₹500+ · +30 first order</p>
+          <p className="mt-1 text-xs text-[var(--mut)]">+30 pts first order · +10 pts when you return within 7 days · Free Mojito at 150 pts</p>
           <div className="mt-3 flex gap-2">
             <button
               onClick={() => {

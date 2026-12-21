@@ -263,19 +263,14 @@ button, a { touch-action: manipulation; }
   .book.closed, .book.end { transform: none; }
 }
 
-/* Mobile-first swipeable Tonight's Heat */
+/* Mobile-first aligned cards for Tonight's Heat */
 @media (max-width: 640px) {
   .spec-scroll {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    gap: 14px;
-    margin: 0 -16px;
-    padding: 4px 16px 12px;
-    scrollbar-width: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
-  .spec-scroll::-webkit-scrollbar { display: none; }
-  .spec-card-m { flex: 0 0 82vw; max-width: 320px; scroll-snap-align: start; }
+  .spec-card-m { width: 100%; }
 }
 
 /* Form Controls */
