@@ -375,6 +375,7 @@ export default function App() {
         onClose={() => setCartOpen(false)}
         cart={cart}
         onUpdateQty={updateCartQty}
+        onAddQuick={(d) => addToCart(d)}
         onProceed={() => {
           setCartOpen(false);
           setCheckoutOpen(true);

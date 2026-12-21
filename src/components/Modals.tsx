@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, Check, Gift, LockKeyhole, MapPin, Minus, Plus, Printer, Truck, Utensils, X, Zap } from 'lucide-react';
-import { catFallbackPhoto, dishPhoto, money, startingPrice, VARIANT_BY_KEY, VARIANTS, type Dish } from '../data/catalog';
+import { catFallbackPhoto, DISHES, dishPhoto, money, startingPrice, VARIANT_BY_KEY, VARIANTS, type Dish } from '../data/catalog';
 import { PERKS, phoneOf, quoteOrder, type BoostRecord, type MemberRecord, type OrderRecord } from '../lib/store';
 
 export interface CartItem {
@@ -20,6 +20,7 @@ export function BagDrawer({
   onClose,
   cart,
   onUpdateQty,
+  onAddQuick,
   onProceed,
   orders,
   members,
@@ -30,6 +31,7 @@ export function BagDrawer({
   onClose: () => void;
   cart: CartItem[];
   onUpdateQty: (key: string, delta: number) => void;
+  onAddQuick?: (dish: Dish) => void;
   onProceed: () => void;
   orders: OrderRecord[];
   members: Record<string, MemberRecord>;
@@ -44,6 +46,11 @@ export function BagDrawer({
     members,
     boost,
   );
+  const currentPts = myPhone ? members[myPhone]?.points ?? 0 : 0;
+  const projectedPts = currentPts + q.earned;
+  const nextPerk = PERKS.find((p) => projectedPts < p.pts) ?? PERKS[PERKS.length - 1];
+  const perkPct = Math.min(100, Math.round((projectedPts / nextPerk.pts) * 100));
+  const upsellIds = ['mayonnaise', 'french-fries', 'passion-fruit'].filter((id) => !cart.some((c) => c.id === id));
 
   return (
     <AnimatePresence>
@@ -121,6 +128,48 @@ export function BagDrawer({
 
             {cart.length > 0 && (
               <div className="border-t border-[var(--line)] p-6">
+                {/* Goal-Gradient Loyalty Progress */}
+                <div className="mb-3 rounded-xl border border-[var(--gold)]/30 bg-[var(--gold)]/[.07] p-3 text-xs">
+                  <div className="flex justify-between font-semibold">
+                    <span className="text-[var(--gold)]">
+                      {projectedPts >= nextPerk.pts
+                        ? `🎉 Unlocked: ${nextPerk.label}!`
+                        : `${nextPerk.pts - projectedPts} pts away from ${nextPerk.label}`}
+                    </span>
+                    <span className="font-mono text-[10px] text-[var(--mut)]">
+                      {projectedPts}/{nextPerk.pts}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
+                    <div className="h-full rounded-full bg-gradient-to-r from-[var(--gold)] to-[var(--fire)] transition-all" style={{ width: `${perkPct}%` }} />
+                  </div>
+                </div>
+
+                {/* Smart 1-Tap Modifier Upsell */}
+                {onAddQuick && upsellIds.length > 0 && (
+                  <div className="mb-3">
+                    <small className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-[var(--mut)]">
+                      Complete your meal
+                    </small>
+                    <div className="flex flex-wrap gap-1.5">
+                      {upsellIds.map((id) => {
+                        const d = DISHES.find((x) => x.id === id);
+                        if (!d) return null;
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => onAddQuick(d)}
+                            className="rounded-full border border-[var(--line)] bg-white/5 px-2.5 py-1 text-[11px] font-semibold hover:border-[var(--gold)]"
+                          >
+                            + {d.name} ({money(startingPrice(d))})
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 {cart.length > 0 && cart.length < 3 && (
                   <div className="mb-3 rounded-xl border border-dashed border-[var(--gold)]/40 bg-[var(--gold)]/10 px-3 py-2 text-xs">
                     Add {3 - cart.length} more dish{3 - cart.length === 1 ? '' : 'es'} for <b className="text-[var(--gold)]">+15 variety bonus pts</b>

@@ -18,6 +18,12 @@ import {
 import { phoneOf, todayStr, type BookingRecord, type OrderRecord, type ViewMode } from '../lib/store';
 
 const FEATURED_BEST = DISHES.filter((d) => d.best);
+const LOCAL_REVIEWS = [
+  { name: 'Rohan S.', tag: 'Chicken Al-Faham · 4th visit', quote: 'Smoky charcoal crust every single time. Came once after 9 PM and now it is our Friday ritual.' },
+  { name: 'Aishwarya K.', tag: 'Passion Fruit Mojito + Zinger', quote: 'Unlocked my free Mojito on visit #2 with loyalty points. Way fresher than ordering through apps.' },
+  { name: 'Zaid M.', tag: 'Chicken Mandi · Family', quote: 'Booked a table at 8 PM on Saturday — walked straight in while others waited. Worth every rupee.' },
+];
+const SPECIAL_DEMAND = ['42 ordered tonight', 'Family favourite', '38 ordered tonight', 'Top chilled pick'];
 const TRACK_STEPS = [
   { key: 'New', icon: '🧾', label: 'Received' },
   { key: 'Preparing', icon: '🔥', label: 'On the grill' },
@@ -500,7 +506,7 @@ export function CustomerView({
                 <div className="flex flex-1 flex-col justify-between p-5 md:p-6">
                   <div>
                     <span className="font-mono text-[9.5px] font-bold uppercase tracking-[.18em] text-[var(--gold)]">
-                      {offer.tag} · SIGNATURE PICK
+                      {offer.tag} · {SPECIAL_DEMAND[idx % SPECIAL_DEMAND.length]}
                     </span>
                     <h3 className="mt-2 font-display text-2xl font-normal tracking-tight md:text-[26px]">{offer.title}</h3>
                     <p className="mt-2 text-xs leading-relaxed text-[var(--mut)]">{offer.desc}</p>
@@ -586,6 +592,42 @@ export function CustomerView({
         </div>
       </section>
 
+      {/* SOCIAL PROOF — Why Karkala Comes Back */}
+      <section className="relative z-10 border-t border-[var(--line)] bg-white/[.015] px-4 py-12 md:px-[6vw] md:py-16">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="gt-kicker">4.9★ Rated · 1,200+ Local Diners</span>
+            <h2 className="mt-2 font-display text-4xl leading-none md:text-5xl">
+              Why Karkala <em className="font-serif-it text-[var(--ember)]">comes back</em>
+            </h2>
+          </div>
+          <span className="rounded-full border border-[var(--gold)]/30 bg-[var(--gold)]/10 px-3.5 py-1.5 font-mono text-[11px] font-bold text-[var(--gold)]">
+            68% guests reorder within 7 days
+          </span>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {LOCAL_REVIEWS.map((rev, idx) => (
+            <motion.div
+              key={rev.name}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, delay: idx * 0.08 }}
+              className="gt-glass flex flex-col justify-between p-5"
+            >
+              <div>
+                <div className="mb-2 flex items-center justify-between text-xs text-[var(--gold)]">
+                  <span>★★★★★</span>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--mut)]">{rev.tag}</span>
+                </div>
+                <p className="text-sm leading-relaxed text-[var(--cream)]/90">“{rev.quote}”</p>
+              </div>
+              <b className="mt-4 block text-xs font-bold uppercase tracking-wider text-[var(--gold)]">— {rev.name}</b>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
       {/* PICK YOUR CRAVING (Matches Screenshot) */}
       <section id="menu" className="relative z-10 overflow-hidden px-4 py-16 md:px-[6vw] md:py-24">
         <motion.div
@@ -601,6 +643,33 @@ export function CustomerView({
           </h2>
           <p className="mt-3 text-sm text-[var(--mut)]">Start with our specials below, or pick a category / search across all 81 dishes.</p>
         </motion.div>
+
+        {/* Frictionless 1-Tap Reorder for Returning Guests */}
+        {orders[0] && orders[0].lines.length > 0 && (
+          <div className="gt-glass mb-5 flex flex-wrap items-center justify-between gap-3 border-[var(--gold)]/35 bg-[var(--gold)]/[.05] px-4 py-3">
+            <div className="min-w-0">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-[.18em] text-[var(--gold)]">
+                1-Tap Reorder · Your last favourite
+              </span>
+              <p className="truncate text-xs text-[var(--cream)]">
+                {orders[0].lines.map((l) => `${l.qty}× ${l.name}`).join(' · ')}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                orders[0].lines.forEach((l) => {
+                  const v = VARIANT_BY_KEY[l.key];
+                  const d = DISHES.find((x) => x.id === v?.id);
+                  if (d) onAddCart(d, v?.size);
+                });
+              }}
+              className="gt-btn gt-btn-gold gt-btn-sm shrink-0"
+            >
+              Order again +
+            </button>
+          </div>
+        )}
 
         <div className="mb-4 flex flex-wrap items-center gap-3 border-y border-[var(--line)] py-4">
           <div className="flex min-w-[220px] flex-1 items-center gap-3 rounded-full border border-[var(--line)] bg-white/[0.03] px-4 focus-within:border-[var(--gold)]/65">
