@@ -323,7 +323,7 @@ export function CustomerView({
                 Birthdays, Anniversaries &amp; College Farewells
               </b>
               <span className="mt-1 block text-xs text-[var(--mut)]">
-                Dedicated 5–10 person room with custom buckets, grills &amp; table setup.
+                Private room with comfortable seating area for 5–10 guests. Order directly from the menu.
               </span>
             </div>
             <span className="gt-btn gt-btn-gold gt-btn-sm shrink-0">
@@ -813,7 +813,7 @@ export function CustomerView({
             Lock your <em className="font-serif-it text-[var(--ember)]">table</em>
           </h2>
           <p className="mt-3 text-sm text-[var(--mut)]">
-            Celebrating a <b className="text-[var(--cream)]">Birthday, Anniversary, College Farewell</b> or group feast? Reserve our <b className="text-[var(--gold)]">Private Event Room (fits 5–10 people)</b> with custom bucket &amp; platter setups.
+            Celebrating a <b className="text-[var(--cream)]">Birthday, Anniversary, or College Farewell</b>? Reserve our <b className="text-[var(--gold)]">Private Room with seating area (fits 5–10 people)</b>.
           </p>
         </div>
 
