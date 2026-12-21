@@ -63,6 +63,7 @@ export function CustomerView({
   const [bPhone, setBPhone] = useState('');
   const [bDate, setBDate] = useState(todayStr());
   const [bGuests, setBGuests] = useState('3');
+  const [bOccasion, setBOccasion] = useState('Regular Dining');
   const [bTime, setBTime] = useState('19:00');
   const [bNote, setBNote] = useState('');
   const [trackPhone, setTrackPhone] = useState('');
@@ -167,11 +168,24 @@ export function CustomerView({
       return;
     }
     const labelMap: Record<string, string> = { '13:00': '1:00 PM', '14:30': '2:30 PM', '19:00': '7:00 PM', '20:00': '8:00 PM', '21:00': '9:00 PM', '22:00': '10:00 PM' };
-    onAddBooking({ name: bName.trim(), phone: clean, date: bDate, time: bTime, timeLabel: labelMap[bTime] || bTime, guests: bGuests, note: bNote.trim() });
+    onAddBooking({
+      name: bName.trim(),
+      phone: clean,
+      date: bDate,
+      time: bTime,
+      timeLabel: labelMap[bTime] || bTime,
+      guests: bGuests,
+      occasion: bOccasion,
+      note: bNote.trim(),
+    });
     setBName('');
     setBPhone('');
     setBNote('');
-    toast.success('Table requested! We will confirm shortly.');
+    toast.success(
+      bOccasion === 'Regular Dining'
+        ? 'Table requested! We will confirm shortly.'
+        : `${bOccasion} request received! Our team will confirm your setup.`,
+    );
   };
 
   const playDemoTracker = () => {
@@ -592,8 +606,8 @@ export function CustomerView({
         </div>
       </section>
 
-      {/* SOCIAL PROOF — Why Karkala Comes Back */}
-      <section className="relative z-10 border-t border-[var(--line)] bg-white/[.015] px-4 py-12 md:px-[6vw] md:py-16">
+      {/* SOCIAL PROOF — Why Karkala Comes Back (Always Visible) */}
+      <section id="reviews" className="relative z-10 border-t border-[var(--line)] bg-white/[.02] px-4 py-12 md:px-[6vw] md:py-16">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="gt-kicker">4.9★ Rated · 1,200+ Local Diners</span>
@@ -606,13 +620,10 @@ export function CustomerView({
           </span>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
-          {LOCAL_REVIEWS.map((rev, idx) => (
+          {LOCAL_REVIEWS.map((rev) => (
             <motion.div
               key={rev.name}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, delay: idx * 0.08 }}
+              whileHover={{ y: -4 }}
               className="gt-glass flex flex-col justify-between p-5"
             >
               <div>
@@ -767,28 +778,44 @@ export function CustomerView({
 
       {/* BOOK A TABLE */}
       <section id="booking" className="relative z-10 overflow-hidden border-t border-[var(--line)] bg-black/25 px-4 py-16 md:px-[6vw] md:py-24">
-        <motion.div
-          initial={{ opacity: 0, x: -36 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-          className="mb-8 max-w-3xl"
-        >
-          <span className="gt-kicker">Skip the wait · Tables fill after 7:30 PM</span>
+        <div className="mb-8 max-w-3xl">
+          <span className="gt-kicker">Tables &amp; Private Event Room · 5–10 Guests</span>
           <h2 className="mt-3 font-display text-[clamp(3.2rem,7.5vw,6.8rem)] font-normal leading-[0.88] tracking-[-0.04em]">
             Lock your <em className="font-serif-it text-[var(--ember)]">table</em>
           </h2>
-        </motion.div>
+          <p className="mt-3 text-sm text-[var(--mut)]">
+            Celebrating a <b className="text-[var(--cream)]">Birthday, Anniversary, College Farewell</b> or group feast? Reserve our <b className="text-[var(--gold)]">Private Event Room (fits 5–10 people)</b> with custom bucket &amp; platter setups.
+          </p>
+        </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <motion.form
-            onSubmit={handleBooking}
-            initial={{ opacity: 0, x: -48, y: 20 }}
-            whileInView={{ opacity: 1, x: 0, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-            className="gt-glass grid gap-4 p-6 sm:grid-cols-2"
-          >
+          <form onSubmit={handleBooking} className="gt-glass grid gap-4 p-6 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--mut)]">
+                Occasion / Event Type
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {['Regular Dining', 'Birthday Party', 'Anniversary', 'College Farewell', 'Private Room (5–10)'].map((occ) => (
+                  <button
+                    type="button"
+                    key={occ}
+                    onClick={() => {
+                      setBOccasion(occ);
+                      if (occ !== 'Regular Dining' && !['5–6', '7–10'].includes(bGuests)) {
+                        setBGuests('5–6');
+                      }
+                    }}
+                    className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                      bOccasion === occ
+                        ? 'border-transparent bg-gradient-to-r from-[#ffd98f] to-[#ff6a2b] text-[#1a0c03]'
+                        : 'border-[var(--line)] bg-white/5 text-[var(--mut)] hover:border-[var(--gold)]/40'
+                    }`}
+                  >
+                    {occ}
+                  </button>
+                ))}
+              </div>
+            </div>
             <label className="text-xs font-bold uppercase tracking-wider text-[var(--mut)]">
               Name
               <input value={bName} onChange={(e) => setBName(e.target.value)} required placeholder="Your full name" className="gt-input mt-1.5" />
@@ -803,9 +830,11 @@ export function CustomerView({
             </label>
 
             <div className="sm:col-span-2">
-              <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--mut)]">Guests</span>
+              <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--mut)]">
+                Guests <span className="text-[var(--gold)]">(Private Room fits 5–10)</span>
+              </span>
               <div className="flex flex-wrap gap-2">
-                {['2', '3', '4', '6', '8+'].map((g) => (
+                {['2', '3', '4', '5–6', '7–10'].map((g) => (
                   <button
                     type="button"
                     key={g}
@@ -846,21 +875,15 @@ export function CustomerView({
             </div>
 
             <label className="text-xs font-bold uppercase tracking-wider text-[var(--mut)] sm:col-span-2">
-              Special note
-              <input value={bNote} onChange={(e) => setBNote(e.target.value)} placeholder="Birthday, window seat..." className="gt-input mt-1.5" />
+              Event / Special note
+              <input value={bNote} onChange={(e) => setBNote(e.target.value)} placeholder="Cake arrangement, college farewell banner, window seat..." className="gt-input mt-1.5" />
             </label>
             <button type="submit" className="gt-btn gt-btn-gold sm:col-span-2">
-              Request table →
+              {bOccasion === 'Regular Dining' ? 'Request table →' : `Request ${bOccasion} →`}
             </button>
-          </motion.form>
+          </form>
 
-          <motion.div
-            initial={{ opacity: 0, x: 48, y: 20 }}
-            whileInView={{ opacity: 1, x: 0, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, delay: 0.1, ease: [0.2, 0.8, 0.2, 1] }}
-            className="gt-glass flex flex-col justify-between p-6"
-          >
+          <div className="gt-glass flex flex-col justify-between p-6">
             <div>
               <div className="mb-4 flex items-center justify-between gap-2">
                 <h3 className="font-display text-3xl">Your requests</h3>
@@ -874,6 +897,11 @@ export function CustomerView({
                     <div key={b.id} className="flex items-center justify-between border-b border-[var(--line)] pb-2.5 text-sm">
                       <div>
                         <b>{b.name}</b> <span className="text-xs text-[var(--mut)]">· {b.guests} guests</span>
+                        {b.occasion && b.occasion !== 'Regular Dining' && (
+                          <span className="ml-2 rounded-full border border-[var(--gold)]/35 bg-[var(--gold)]/10 px-2 py-0.5 text-[10px] font-bold text-[var(--gold)]">
+                            {b.occasion}
+                          </span>
+                        )}
                         <small className="block text-xs text-[var(--mut)]">
                           {b.date} · {b.timeLabel}
                         </small>
@@ -902,7 +930,7 @@ export function CustomerView({
                 </a>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 

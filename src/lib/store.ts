@@ -49,6 +49,7 @@ export interface BookingRecord {
   time: string;
   timeLabel: string;
   guests: string;
+  occasion?: string;
   note: string;
   status: 'Requested' | 'Confirmed';
 }

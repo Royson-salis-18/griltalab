@@ -1386,6 +1386,11 @@ export function StaffPortal({
                   <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                     <div>
                       <b>{b.name}</b> <span className="text-xs text-[var(--mut)]">({b.phone})</span>
+                      {b.occasion && b.occasion !== 'Regular Dining' && (
+                        <span className="ml-2 rounded-full border border-[var(--gold)]/35 bg-[var(--gold)]/10 px-2 py-0.5 text-[10px] font-bold text-[var(--gold)]">
+                          {b.occasion}
+                        </span>
+                      )}
                       <small className="block text-xs text-[var(--mut)]">
                         {b.date} · {b.timeLabel} · {b.guests} guests {b.note ? `· ${b.note}` : ''}
                       </small>
