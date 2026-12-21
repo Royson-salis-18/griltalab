@@ -324,7 +324,7 @@ export function StaffPortal({
 
   return (
     <div className="min-h-svh bg-[#120e0a] pb-20 pt-24 text-[var(--cream)]">
-      <div className="mx-auto max-w-7xl px-4 md:px-8">
+      <div className="mx-auto max-w-[1480px] px-4 md:px-10">
         {/* Header */}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>

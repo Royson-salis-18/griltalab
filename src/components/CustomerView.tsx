@@ -242,7 +242,7 @@ export function CustomerView({
         }}
         className="gt-hero-bg relative z-10 overflow-hidden"
       >
-        <div className="mx-auto grid min-h-[calc(100svh-76px)] max-w-7xl grid-cols-1 items-center gap-8 px-4 pb-12 pt-6 md:px-8 md:pt-10 lg:grid-cols-[1.04fr_.96fr] lg:gap-10">
+        <div className="mx-auto grid min-h-[calc(100svh-76px)] max-w-[1480px] grid-cols-1 items-center gap-8 px-4 pb-12 pt-6 md:px-10 md:pt-10 lg:grid-cols-[1.04fr_.96fr] lg:gap-12">
         {/* Interactive ambient ember glow */}
         <motion.div
           style={{ x: glowX, y: glowY }}
@@ -345,7 +345,7 @@ export function CustomerView({
             style={{ rotateX: plateRotateX, rotateY: plateRotateY, transformStyle: 'preserve-3d' }}
             animate={{ y: [0, -12, 0] }}
             transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="relative z-10 size-[min(72vw,330px)] overflow-hidden rounded-full border-2 border-[var(--gold)]/50 bg-[#120d09] shadow-[0_0_110px_rgba(255,100,30,.52),inset_0_0_40px_rgba(0,0,0,.65)] sm:size-[min(64vw,410px)]"
+            className="relative z-10 size-[min(72vw,330px)] overflow-hidden rounded-full border-2 border-[var(--gold)]/50 bg-[#120d09] shadow-[0_0_110px_rgba(255,100,30,.52),inset_0_0_40px_rgba(0,0,0,.65)] sm:size-[min(64vw,410px)] xl:size-[450px]"
           >
             <AnimatePresence mode="wait">
               <motion.img
@@ -479,8 +479,8 @@ export function CustomerView({
       </div>
 
       {/* TONIGHT'S HEAT — Aligned across all viewports */}
-      <section id="specials" className="relative z-10 overflow-hidden px-4 py-14 md:px-8 md:py-20">
-        <div className="mx-auto max-w-7xl">
+      <section id="specials" className="relative z-10 overflow-hidden px-4 py-14 md:px-10 md:py-20">
+        <div className="mx-auto max-w-[1480px]">
         <motion.div
           initial={{ opacity: 0, x: -42 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -547,8 +547,8 @@ export function CustomerView({
       </section>
 
       {/* REAL 3D FLIP-BOOK MENU (Desktop / Tablet only) */}
-      <section id="booklet" className="relative z-10 hidden overflow-hidden border-y border-[var(--line)] bg-black/25 px-4 py-14 md:block md:px-8 md:py-20">
-        <div className="mx-auto max-w-7xl">
+      <section id="booklet" className="relative z-10 hidden overflow-hidden border-y border-[var(--line)] bg-black/25 px-4 py-14 md:block md:px-10 md:py-20">
+        <div className="mx-auto max-w-[1480px]">
         <motion.div
           initial={{ opacity: 0, y: 36 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -617,8 +617,8 @@ export function CustomerView({
       </section>
 
       {/* SOCIAL PROOF — Why Karkala Comes Back (Always Visible) */}
-      <section id="reviews" className="relative z-10 border-t border-[var(--line)] bg-white/[.02] px-4 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-7xl">
+      <section id="reviews" className="relative z-10 border-t border-[var(--line)] bg-white/[.02] px-4 py-12 md:px-10 md:py-16">
+        <div className="mx-auto max-w-[1480px]">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="gt-kicker">4.9★ Rated · 1,200+ Local Diners</span>
@@ -652,8 +652,8 @@ export function CustomerView({
       </section>
 
       {/* PICK YOUR CRAVING */}
-      <section id="menu" className="relative z-10 overflow-hidden px-4 py-14 md:px-8 md:py-20">
-        <div className="mx-auto max-w-7xl">
+      <section id="menu" className="relative z-10 overflow-hidden px-4 py-14 md:px-10 md:py-20">
+        <div className="mx-auto max-w-[1480px]">
         <motion.div
           initial={{ opacity: 0, x: -36 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -791,8 +791,8 @@ export function CustomerView({
       </section>
 
       {/* BOOK A TABLE & EVENTS */}
-      <section id="booking" className="relative z-10 overflow-hidden border-t border-[var(--line)] bg-black/25 px-4 py-14 md:px-8 md:py-20">
-        <div className="mx-auto max-w-7xl">
+      <section id="booking" className="relative z-10 overflow-hidden border-t border-[var(--line)] bg-black/25 px-4 py-14 md:px-10 md:py-20">
+        <div className="mx-auto max-w-[1480px]">
         <div className="mb-8 max-w-3xl">
           <span className="gt-kicker">Tables &amp; Private Event Room · 5–10 Guests</span>
           <h2 className="mt-3 font-display text-[clamp(3.2rem,7.5vw,6.8rem)] font-normal leading-[0.88] tracking-[-0.04em]">
@@ -951,8 +951,8 @@ export function CustomerView({
       </section>
 
       {/* TRACK YOUR FOOD */}
-      <section id="orders" className="relative z-10 overflow-hidden px-4 py-14 md:px-8 md:py-20">
-        <div className="mx-auto max-w-7xl">
+      <section id="orders" className="relative z-10 overflow-hidden px-4 py-14 md:px-10 md:py-20">
+        <div className="mx-auto max-w-[1480px]">
         <motion.div
           initial={{ opacity: 0, x: -36 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -1029,8 +1029,8 @@ export function CustomerView({
       </section>
 
       {/* FOOTER */}
-      <footer className="relative z-10 border-t border-[var(--line)] bg-[#0b0805] px-5 pb-28 pt-14 text-xs text-[var(--mut)] md:px-[6vw] md:pb-12">
-        <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-2 lg:grid-cols-4">
+      <footer className="relative z-10 border-t border-[var(--line)] bg-[#0b0805] px-5 pb-28 pt-14 text-xs text-[var(--mut)] md:px-10 md:pb-12">
+        <div className="mx-auto grid max-w-[1480px] gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div>
             <div className="flex items-center gap-3">
               <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-[var(--gold)] to-[var(--fire)] text-[#1a0c03]">
@@ -1096,7 +1096,7 @@ export function CustomerView({
           </div>
         </div>
 
-        <div className="mx-auto mt-10 flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-6 text-[11px]">
+        <div className="mx-auto mt-10 flex max-w-[1480px] flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-6 text-[11px]">
           <span>© {new Date().getFullYear()} Grill Talab Karkala. All rights reserved.</span>
           <span>Eat. Earn. Repeat. · Protected POS &amp; Analytics</span>
         </div>

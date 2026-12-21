@@ -179,7 +179,7 @@ export default function App() {
     <div className="min-h-svh bg-[var(--bg)] pt-[calc(74px+env(safe-area-inset-top,0px))] text-[var(--cream)]">
       {/* Unified Fixed Glass Header (Accessible Everywhere) */}
       <header className="fixed left-0 right-0 top-0 z-50 border-b border-[var(--line)] bg-[#090705]/90 pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl">
-        <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-4 px-4 md:px-8">
+        <div className="mx-auto flex h-[74px] max-w-[1480px] items-center justify-between gap-4 px-4 md:px-10">
           <a
             href="#top"
             onClick={(e) => {
