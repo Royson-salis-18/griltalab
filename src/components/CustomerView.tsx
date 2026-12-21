@@ -278,7 +278,7 @@ export function CustomerView({
             <a href="#menu" className="gt-btn gt-btn-gold">
               Order &amp; explore <ArrowRight className="size-4" />
             </a>
-            <a href="#booklet" className="gt-btn gt-btn-ghost">
+            <a href="#booklet" className="gt-btn gt-btn-ghost hidden md:inline-flex">
               Flip booklet
             </a>
           </motion.div>
@@ -422,7 +422,7 @@ export function CustomerView({
         </motion.div>
 
         {/* Bottom 4 Tiles */}
-        <div className="relative z-20 grid grid-cols-2 gap-2.5 lg:absolute lg:bottom-8 lg:left-[6vw] lg:right-[6vw] lg:grid-cols-4">
+        <div className="relative z-20 grid grid-cols-3 gap-2 md:grid-cols-4 md:gap-2.5 lg:absolute lg:bottom-8 lg:left-[6vw] lg:right-[6vw]">
           {[
             ['#specials', 'Specials', "Tonight's deals"],
             ['#booklet', 'Flip booklet', '12 real pages'],
@@ -436,7 +436,7 @@ export function CustomerView({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.45 + idx * 0.08 }}
               whileHover={{ y: -4 }}
-              className="gt-glass p-3.5 transition-colors hover:border-[var(--gold)]/55"
+              className={`gt-glass p-3.5 transition-colors hover:border-[var(--gold)]/55 ${href === '#booklet' ? 'hidden md:block' : ''}`}
             >
               <b className="block font-display text-lg font-medium">{title}</b>
               <small className="text-[11px] text-[var(--mut)]">{sub}</small>
@@ -517,8 +517,8 @@ export function CustomerView({
         </div>
       </section>
 
-      {/* REAL 3D FLIP-BOOK MENU */}
-      <section id="booklet" className="relative z-10 overflow-hidden border-y border-[var(--line)] bg-black/25 px-4 py-16 md:px-[6vw] md:py-24">
+      {/* REAL 3D FLIP-BOOK MENU (Desktop / Tablet only) */}
+      <section id="booklet" className="relative z-10 hidden overflow-hidden border-y border-[var(--line)] bg-black/25 px-4 py-16 md:block md:px-[6vw] md:py-24">
         <motion.div
           initial={{ opacity: 0, y: 36 }}
           whileInView={{ opacity: 1, y: 0 }}

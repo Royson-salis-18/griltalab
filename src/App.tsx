@@ -262,7 +262,6 @@ export default function App() {
           <div className="grid border-t border-[var(--line)] bg-[#120e0a] px-5 py-3 lg:hidden">
             {[
               ['#specials', 'Specials'],
-              ['#booklet', 'Booklet'],
               ['#menu', 'Order'],
               ['#booking', 'Book table'],
               ['#orders', 'Track order'],
