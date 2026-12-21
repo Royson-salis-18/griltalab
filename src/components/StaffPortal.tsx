@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { BarChart3, Download, Flame, Gift, LockKeyhole, Plus, RefreshCw, ShieldCheck, Sparkles, Trash2, Zap } from 'lucide-react';
+import { Award, BarChart3, Clock3, Download, Flame, Gift, LockKeyhole, Plus, RefreshCw, ShieldCheck, ShoppingBag, Sparkles, Trash2, TrendingUp, Users, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { CATEGORY_LIST, money, VARIANTS, type DishVariant } from '../data/catalog';
 import { csvCell, sanitizeText, updateStaffPin } from '../lib/security';
@@ -162,26 +162,96 @@ export function StaffPortal({
     return VARIANTS.filter((v) => (posCat === 'all' || v.cat === posCat) && (!q || String(v.code).includes(q) || v.title.toLowerCase().includes(q)));
   }, [posCat, posSearch]);
 
-  // Analytics
-  const validOrders = orders.filter((o) => o.status !== 'Cancelled');
-  const todayOrders = validOrders.filter((o) => new Date(o.at).toLocaleDateString('en-CA') === todayStr());
+  // Analytics & KPIs
+  const validOrders = useMemo(() => orders.filter((o) => o.status !== 'Cancelled'), [orders]);
+  const todayOrders = useMemo(() => validOrders.filter((o) => new Date(o.at).toLocaleDateString('en-CA') === todayStr()), [validOrders]);
   const metricSrc = isAdmin ? validOrders : todayOrders;
   const totalSales = metricSrc.reduce((a, o) => a + o.total, 0);
   const openCount = orders.filter((o) => !['Completed', 'Cancelled'].includes(o.status)).length;
+  const completedCount = orders.filter((o) => o.status === 'Completed').length;
+  const completionRate = orders.length ? Math.round((completedCount / orders.length) * 100) : 100;
   const totalPts = validOrders.reduce((a, o) => a + (o.earned || 0), 0);
+  const totalUsedPts = validOrders.reduce((a, o) => a + (o.used || 0), 0);
+  const totalDiscounts = validOrders.reduce((a, o) => a + (o.used || 0) + (o.extraDiscount || 0), 0);
+  const totalItemsSold = metricSrc.reduce((a, o) => a + o.lines.reduce((s, l) => s + l.qty, 0), 0);
+  const avgBill = metricSrc.length ? totalSales / metricSrc.length : 0;
+  const maxBill = metricSrc.reduce((m, o) => Math.max(m, o.total), 0);
+
+  const memberList = useMemo(() => Object.values(members), [members]);
+  const repeatMembers = memberList.filter((m) => (m.orders || 0) >= 2).length;
+  const repeatRate = memberList.length ? Math.round((repeatMembers / memberList.length) * 100) : 0;
+  const pendingBookings = bookings.filter((b) => b.status === 'Requested').length;
+
+  const yesterdayStr = useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return d.toLocaleDateString('en-CA');
+  }, []);
+  const todayRev = todayOrders.reduce((a, o) => a + o.total, 0);
+  const yesterdayRev = validOrders.filter((o) => new Date(o.at).toLocaleDateString('en-CA') === yesterdayStr).reduce((a, o) => a + o.total, 0);
+  const revDeltaPct = yesterdayRev > 0 ? Math.round(((todayRev - yesterdayRev) / yesterdayRev) * 100) : null;
 
   const chartDays = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
     d.setDate(d.getDate() - (6 - i));
-    const rev = validOrders.filter((o) => new Date(o.at).toDateString() === d.toDateString()).reduce((a, o) => a + o.total, 0);
-    return { label: d.toLocaleDateString('en-IN', { weekday: 'short' }), rev };
+    const dayOrders = validOrders.filter((o) => new Date(o.at).toDateString() === d.toDateString());
+    const rev = dayOrders.reduce((a, o) => a + o.total, 0);
+    return { label: d.toLocaleDateString('en-IN', { weekday: 'short' }), rev, count: dayOrders.length };
   });
   const maxDayRev = Math.max(1, ...chartDays.map((d) => d.rev));
 
+  const hourlyRush = useMemo(() => {
+    const hours = Array.from({ length: 12 }, (_, idx) => ({ hour: 12 + idx, label: `${12 + idx > 12 ? idx : 12}${12 + idx >= 12 ? 'p' : 'a'}`, rev: 0, count: 0 }));
+    validOrders.forEach((o) => {
+      const h = new Date(o.at).getHours();
+      const slot = hours.find((x) => x.hour === h);
+      if (slot) {
+        slot.rev += o.total;
+        slot.count += 1;
+      }
+    });
+    return hours;
+  }, [validOrders]);
+  const maxHourRev = Math.max(1, ...hourlyRush.map((h) => h.rev));
+
+  const channelMix = useMemo(() => {
+    const online = validOrders.filter((o) => o.channel === 'online');
+    const counter = validOrders.filter((o) => o.channel === 'counter');
+    return {
+      onlineRev: online.reduce((a, o) => a + o.total, 0),
+      onlineCount: online.length,
+      counterRev: counter.reduce((a, o) => a + o.total, 0),
+      counterCount: counter.length,
+    };
+  }, [validOrders]);
+
+  const orderTypeMix = useMemo(() => {
+    const map: Record<string, { count: number; rev: number }> = {};
+    validOrders.forEach((o) => {
+      const k = o.type || 'Dine-in';
+      if (!map[k]) map[k] = { count: 0, rev: 0 };
+      map[k].count += 1;
+      map[k].rev += o.total;
+    });
+    return Object.entries(map).sort((a, b) => b[1].rev - a[1].rev);
+  }, [validOrders]);
+
   const topDishes = useMemo(() => {
+    const map: Record<string, { qty: number; rev: number }> = {};
+    validOrders.forEach((o) =>
+      o.lines.forEach((l) => {
+        if (!map[l.name]) map[l.name] = { qty: 0, rev: 0 };
+        map[l.name].qty += l.qty;
+        map[l.name].rev += l.price * l.qty;
+      }),
+    );
+    return Object.entries(map).sort((a, b) => b[1].qty - a[1].qty).slice(0, 6);
+  }, [validOrders]);
+
+  const topRevenueDishes = useMemo(() => {
     const map: Record<string, number> = {};
-    validOrders.forEach((o) => o.lines.forEach((l) => (map[l.name] = (map[l.name] || 0) + l.qty)));
+    validOrders.forEach((o) => o.lines.forEach((l) => (map[l.name] = (map[l.name] || 0) + l.price * l.qty)));
     return Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 6);
   }, [validOrders]);
 
@@ -196,6 +266,11 @@ export function StaffPortal({
     validOrders.forEach((o) => o.lines.forEach((l) => (map[l.catName || 'Menu'] = (map[l.catName || 'Menu'] || 0) + l.price * l.qty)));
     return Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 6);
   }, [validOrders]);
+
+  const topMembers = useMemo(
+    () => [...memberList].sort((a, b) => (b.spent || 0) - (a.spent || 0)).slice(0, 5),
+    [memberList],
+  );
 
   const exportCsv = () => {
     const rows = [
@@ -313,16 +388,19 @@ export function StaffPortal({
         </div>
 
         {/* KPIs */}
-        <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {[
-            [isAdmin ? 'Total sales' : 'Sales today', money(totalSales)],
-            ['Open orders', String(openCount)],
-            ['Average bill', money(metricSrc.length ? totalSales / metricSrc.length : 0)],
-            ['Points issued', totalPts.toLocaleString('en-IN')],
-          ].map(([lbl, val]) => (
-            <div key={lbl} className="gt-glass p-5">
+            [isAdmin ? 'Total sales' : 'Sales today', money(totalSales), revDeltaPct !== null ? `${revDeltaPct >= 0 ? '+' : ''}${revDeltaPct}% vs yesterday` : `${metricSrc.length} bills`],
+            ['Average bill', money(avgBill), `Peak ${money(maxBill)}`],
+            ['Items sold', totalItemsSold.toLocaleString('en-IN'), `${metricSrc.length} orders`],
+            ['Open kitchen', String(openCount), `${completionRate}% completed`],
+            ['Loyalty members', String(memberList.length), `${repeatRate}% repeat rate`],
+            ['Points & perks', totalPts.toLocaleString('en-IN'), `${totalUsedPts} pts redeemed`],
+          ].map(([lbl, val, sub]) => (
+            <div key={lbl} className="gt-glass p-4">
               <small className="text-[10px] font-bold uppercase tracking-widest text-[var(--mut)]">{lbl}</small>
-              <b className="mt-2 block font-display text-4xl text-[var(--gold)] md:text-5xl">{val}</b>
+              <b className="mt-1.5 block font-display text-3xl text-[var(--gold)] md:text-4xl">{val}</b>
+              <span className="mt-1 block text-[11px] text-[var(--mut)]">{sub}</span>
             </div>
           ))}
         </div>
@@ -632,18 +710,55 @@ export function StaffPortal({
         {/* TAB 2: ANALYTICS (Admin) */}
         {tab === 'analytics' && isAdmin && (
           <div className="grid gap-5 lg:grid-cols-2">
+            {/* Summary Strip */}
+            <div className="gt-glass grid grid-cols-2 gap-4 p-5 sm:grid-cols-4 lg:col-span-2">
+              <div>
+                <small className="text-[10px] font-bold uppercase tracking-widest text-[var(--mut)]">Today's Revenue</small>
+                <b className="mt-1 block font-display text-2xl text-[var(--gold)]">{money(todayRev)}</b>
+                <span className="text-[11px] text-[var(--mut)]">{todayOrders.length} orders today</span>
+              </div>
+              <div>
+                <small className="text-[10px] font-bold uppercase tracking-widest text-[var(--mut)]">Discounts &amp; Points</small>
+                <b className="mt-1 block font-display text-2xl text-[var(--cream)]">{money(totalDiscounts)}</b>
+                <span className="text-[11px] text-[var(--mut)]">Total value redeemed</span>
+              </div>
+              <div>
+                <small className="text-[10px] font-bold uppercase tracking-widest text-[var(--mut)]">Pending Tables</small>
+                <b className="mt-1 block font-display text-2xl text-[var(--ember)]">{pendingBookings}</b>
+                <span className="text-[11px] text-[var(--mut)]">{bookings.length} total requests</span>
+              </div>
+              <div>
+                <small className="text-[10px] font-bold uppercase tracking-widest text-[var(--mut)]">Online vs POS</small>
+                <b className="mt-1 block font-display text-2xl text-[var(--gold)]">
+                  {channelMix.onlineCount} / {channelMix.counterCount}
+                </b>
+                <span className="text-[11px] text-[var(--mut)]">
+                  {money(channelMix.onlineRev)} · {money(channelMix.counterRev)}
+                </span>
+              </div>
+            </div>
+
+            {/* 7-Day Revenue & Order Count */}
             <div className="gt-glass p-6">
-              <div className="mb-4 flex items-center gap-2">
-                <BarChart3 className="size-4 text-[var(--gold)]" />
-                <h3 className="font-display text-2xl">7-Day Revenue</h3>
+              <div className="mb-4 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <BarChart3 className="size-4 text-[var(--gold)]" />
+                  <h3 className="font-display text-2xl">7-Day Revenue</h3>
+                </div>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--mut)]">Last 7 days</span>
               </div>
               <div className="grid h-44 grid-cols-7 items-end gap-3 border-b border-[var(--line)] pt-4">
                 {chartDays.map((d) => (
                   <div key={d.label} className="flex h-full flex-col items-center justify-end gap-1">
-                    {d.rev > 0 && <span className="text-[10px] text-[var(--mut)]">{money(d.rev)}</span>}
+                    {d.rev > 0 && (
+                      <span className="text-center text-[10px] leading-tight text-[var(--mut)]">
+                        {money(d.rev)}
+                        <b className="block text-[9px] text-[var(--gold)]">{d.count}×</b>
+                      </span>
+                    )}
                     <i
                       className="block w-full max-w-[38px] rounded-t-lg bg-gradient-to-t from-[var(--fire)] to-[var(--gold)]"
-                      style={{ height: `${Math.max(d.rev ? 10 : 3, (d.rev / maxDayRev) * 84)}%` }}
+                      style={{ height: `${Math.max(d.rev ? 12 : 3, (d.rev / maxDayRev) * 78)}%` }}
                     />
                   </div>
                 ))}
@@ -655,43 +770,143 @@ export function StaffPortal({
               </div>
             </div>
 
+            {/* Peak Hours Rush (12 PM – 11 PM) */}
+            <div className="gt-glass p-6">
+              <div className="mb-4 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Clock3 className="size-4 text-[var(--gold)]" />
+                  <h3 className="font-display text-2xl">Peak Kitchen Hours</h3>
+                </div>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--mut)]">12 PM – 11 PM</span>
+              </div>
+              <div className="grid h-44 grid-cols-12 items-end gap-1.5 border-b border-[var(--line)] pt-4">
+                {hourlyRush.map((h) => (
+                  <div key={h.hour} className="flex h-full flex-col items-center justify-end gap-1" title={`${h.label}: ${h.count} orders · ${money(h.rev)}`}>
+                    {h.count > 0 && <span className="text-[9px] font-bold text-[var(--gold)]">{h.count}</span>}
+                    <i
+                      className="block w-full rounded-t-md bg-gradient-to-t from-[var(--ember)]/70 to-[var(--gold)]"
+                      style={{ height: `${Math.max(h.rev ? 14 : 4, (h.rev / maxHourRev) * 82)}%` }}
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="mt-2 grid grid-cols-12 text-center font-mono text-[9px] text-[var(--mut)]">
+                {hourlyRush.map((h) => (
+                  <span key={h.hour}>{h.label}</span>
+                ))}
+              </div>
+            </div>
+
+            {/* Top Sellers by Quantity */}
             <div className="gt-glass p-6">
               <div className="mb-4 flex items-center gap-2">
                 <Flame className="size-4 text-[var(--gold)]" />
-                <h3 className="font-display text-2xl">Top Sellers</h3>
+                <h3 className="font-display text-2xl">Top Sellers (Units)</h3>
               </div>
               <div className="space-y-3">
-                {topDishes.map(([name, qty]) => (
-                  <div key={name} className="grid grid-cols-[140px_1fr_44px] items-center gap-3 text-xs">
+                {topDishes.map(([name, info]) => (
+                  <div key={name} className="grid grid-cols-[140px_1fr_54px] items-center gap-3 text-xs">
                     <span className="truncate">{name}</span>
                     <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
-                      <div className="h-full rounded-full bg-gradient-to-r from-[var(--gold)] to-[var(--fire)]" style={{ width: `${(qty / (topDishes[0]?.[1] || 1)) * 100}%` }} />
+                      <div className="h-full rounded-full bg-gradient-to-r from-[var(--gold)] to-[var(--fire)]" style={{ width: `${(info.qty / (topDishes[0]?.[1].qty || 1)) * 100}%` }} />
                     </div>
-                    <b className="text-right text-[var(--gold)]">{qty}</b>
+                    <b className="text-right text-[var(--gold)]">{info.qty} pcs</b>
                   </div>
                 ))}
               </div>
             </div>
 
+            {/* Top Dishes by Revenue */}
             <div className="gt-glass p-6">
-              <h3 className="mb-4 font-display text-2xl">By Payment Method</h3>
+              <div className="mb-4 flex items-center gap-2">
+                <TrendingUp className="size-4 text-[var(--gold)]" />
+                <h3 className="font-display text-2xl">Top Revenue Dishes</h3>
+              </div>
               <div className="space-y-3">
-                {payBreakdown.map(([lbl, val]) => (
-                  <div key={lbl} className="flex justify-between border-b border-[var(--line)] pb-2 text-sm">
-                    <span>{lbl}</span>
-                    <b className="text-[var(--gold)]">{money(val)}</b>
+                {topRevenueDishes.map(([name, rev]) => (
+                  <div key={name} className="grid grid-cols-[140px_1fr_72px] items-center gap-3 text-xs">
+                    <span className="truncate">{name}</span>
+                    <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
+                      <div className="h-full rounded-full bg-gradient-to-r from-[#ffd98f] to-[#ff6a2b]" style={{ width: `${(rev / (topRevenueDishes[0]?.[1] || 1)) * 100}%` }} />
+                    </div>
+                    <b className="text-right text-[var(--gold)]">{money(rev)}</b>
                   </div>
                 ))}
               </div>
             </div>
 
+            {/* By Category */}
             <div className="gt-glass p-6">
-              <h3 className="mb-4 font-display text-2xl">By Category</h3>
+              <div className="mb-4 flex items-center gap-2">
+                <ShoppingBag className="size-4 text-[var(--gold)]" />
+                <h3 className="font-display text-2xl">Category Revenue Share</h3>
+              </div>
               <div className="space-y-3">
-                {catBreakdown.map(([lbl, val]) => (
-                  <div key={lbl} className="flex justify-between border-b border-[var(--line)] pb-2 text-sm">
-                    <span>{lbl}</span>
-                    <b className="text-[var(--gold)]">{money(val)}</b>
+                {catBreakdown.map(([lbl, val]) => {
+                  const pct = totalSales > 0 ? Math.round((val / totalSales) * 100) : 0;
+                  return (
+                    <div key={lbl} className="space-y-1 text-xs">
+                      <div className="flex justify-between">
+                        <span>{lbl}</span>
+                        <span>
+                          <b className="text-[var(--gold)]">{money(val)}</b> <span className="text-[var(--mut)]">({pct}%)</span>
+                        </span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                        <div className="h-full rounded-full bg-gradient-to-r from-[var(--gold)] to-[var(--fire)]" style={{ width: `${Math.max(4, pct)}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Payment Method & Order Type Mix */}
+            <div className="gt-glass p-6">
+              <div className="mb-4 flex items-center gap-2">
+                <Users className="size-4 text-[var(--gold)]" />
+                <h3 className="font-display text-2xl">Payments &amp; Order Types</h3>
+              </div>
+              <div className="space-y-3">
+                {payBreakdown.map(([lbl, val]) => {
+                  const pct = totalSales > 0 ? Math.round((val / totalSales) * 100) : 0;
+                  return (
+                    <div key={lbl} className="flex items-center justify-between border-b border-[var(--line)] pb-2 text-sm">
+                      <span>
+                        {lbl} <small className="text-xs text-[var(--mut)]">({pct}%)</small>
+                      </span>
+                      <b className="text-[var(--gold)]">{money(val)}</b>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="mt-4 grid grid-cols-3 gap-2">
+                {orderTypeMix.map(([type, info]) => (
+                  <div key={type} className="rounded-xl border border-[var(--line)] bg-white/[.03] p-3 text-center">
+                    <small className="block text-[10px] font-bold uppercase tracking-wider text-[var(--mut)]">{type}</small>
+                    <b className="mt-1 block font-display text-xl text-[var(--gold)]">{info.count}</b>
+                    <span className="text-[10px] text-[var(--mut)]">{money(info.rev)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Top VIP Loyalty Customers */}
+            <div className="gt-glass p-6 lg:col-span-2">
+              <div className="mb-4 flex items-center gap-2">
+                <Award className="size-4 text-[var(--gold)]" />
+                <h3 className="font-display text-2xl">Top VIP Loyalty Members</h3>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                {topMembers.map((m, idx) => (
+                  <div key={m.phone} className="rounded-2xl border border-[var(--line)] bg-white/[.03] p-4">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[10px] font-bold text-[var(--gold)]">#{idx + 1} VIP</span>
+                      <span className="text-[11px] text-[var(--mut)]">{m.orders} orders</span>
+                    </div>
+                    <b className="mt-1 block truncate text-sm">{m.name}</b>
+                    <strong className="mt-2 block font-display text-2xl text-[var(--gold)]">{money(m.spent)}</strong>
+                    <span className="text-[11px] text-[var(--mut)]">{m.points} pts balance</span>
                   </div>
                 ))}
               </div>
