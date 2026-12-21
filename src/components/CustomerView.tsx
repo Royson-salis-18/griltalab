@@ -239,8 +239,9 @@ export function CustomerView({
           mouseX.set(0);
           mouseY.set(0);
         }}
-        className="gt-hero-bg relative z-10 grid min-h-[calc(100svh-76px)] grid-cols-1 items-center gap-8 overflow-hidden px-4 pb-16 pt-6 sm:px-[6vw] sm:pt-10 lg:grid-cols-[1.02fr_.98fr] lg:gap-10 lg:pb-40"
+        className="gt-hero-bg relative z-10 overflow-hidden"
       >
+        <div className="mx-auto grid min-h-[calc(100svh-76px)] max-w-7xl grid-cols-1 items-center gap-8 px-4 pb-12 pt-6 md:px-8 md:pt-10 lg:grid-cols-[1.04fr_.96fr] lg:gap-10">
         {/* Interactive ambient ember glow */}
         <motion.div
           style={{ x: glowX, y: glowY }}
@@ -284,7 +285,7 @@ export function CustomerView({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.32 }}
-            className="mt-5 max-w-md text-sm leading-relaxed text-[var(--mut)] md:text-base"
+            className="mt-5 max-w-lg text-sm leading-relaxed text-[var(--mut)] md:text-base"
           >
             Smoky charcoal Al-Faham, royal Chicken Mandi, crunchy Zinger burgers, and ice-cold mojitos. Fired in small batches until 11 PM — earn instant loyalty points on every order so your next visit pays you back.
           </motion.p>
@@ -312,7 +313,7 @@ export function CustomerView({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.48 }}
             whileHover={{ y: -2 }}
-            className="gt-glass mt-6 flex w-full max-w-xl flex-col justify-between gap-3 border-[var(--gold)]/45 bg-gradient-to-r from-[#ff5a1f]/15 via-[#f3c77a]/10 to-transparent p-4 shadow-[0_18px_40px_-16px_rgba(255,100,30,0.45)] transition hover:border-[var(--gold)] sm:flex-row sm:items-center sm:p-5"
+            className="gt-glass mt-6 flex w-full max-w-lg flex-col justify-between gap-3 border-[var(--gold)]/45 bg-gradient-to-r from-[#ff5a1f]/15 via-[#f3c77a]/10 to-transparent p-4 shadow-[0_18px_40px_-16px_rgba(255,100,30,0.45)] transition hover:border-[var(--gold)] sm:flex-row sm:items-center sm:p-5"
           >
             <div>
               <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--gold)]">
@@ -469,7 +470,7 @@ export function CustomerView({
         </motion.div>
 
         {/* Bottom 4 Tiles */}
-        <div className="relative z-20 grid grid-cols-3 gap-2 md:grid-cols-4 md:gap-2.5 lg:absolute lg:bottom-8 lg:left-[6vw] lg:right-[6vw]">
+        <div className="relative z-20 grid grid-cols-3 gap-2.5 md:grid-cols-4 lg:col-span-2 lg:mt-2">
           {[
             ['#specials', 'Specials', "Tonight's deals"],
             ['#booklet', 'Flip booklet', '12 real pages'],
@@ -489,6 +490,7 @@ export function CustomerView({
               <small className="text-[11px] text-[var(--mut)]">{sub}</small>
             </motion.a>
           ))}
+        </div>
         </div>
       </section>
 
