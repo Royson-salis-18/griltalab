@@ -180,7 +180,16 @@ export default function App() {
       {/* Unified Fixed Glass Header (Accessible Everywhere) */}
       <header className="fixed left-0 right-0 top-0 z-50 border-b border-[var(--line)] bg-[#090705]/90 pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl">
         <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-4 px-4 md:px-8">
-          <button onClick={() => setView('customer')} className="flex items-center gap-3 text-left">
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              setMobileNav(false);
+              setView('customer');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex cursor-pointer items-center gap-3 text-left transition hover:opacity-90"
+          >
             <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-[var(--gold)] to-[var(--fire)] text-[#1a0c03] shadow-lg shadow-orange-600/30">
               <Flame className="size-5" />
             </span>
@@ -190,7 +199,7 @@ export default function App() {
                 {view === 'customer' ? 'KARKALA' : view === 'cashier' ? 'CASHIER POS' : 'OWNER ANALYTICS'}
               </small>
             </span>
-          </button>
+          </a>
 
           {view === 'customer' ? (
             <nav className="hidden items-center gap-6 lg:flex">
