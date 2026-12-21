@@ -16,8 +16,13 @@
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; background: var(--bg); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+  overflow-x: hidden;
+  width: 100%;
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -25,7 +30,11 @@ body {
   font-family: 'Outfit', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  width: 100%;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
+button, a { touch-action: manipulation; }
 .font-display { font-family: 'Outfit', system-ui, sans-serif; letter-spacing: -0.03em; }
 .font-serif-it { font-family: Georgia, 'Playfair Display', serif; font-style: italic; font-weight: 400; }
 
@@ -283,6 +292,13 @@ body {
 }
 .gt-input:focus { border-color: rgba(243, 199, 122, 0.65); box-shadow: 0 0 0 3px rgba(243, 199, 122, 0.12); }
 .gt-input option { background: #140e0a; }
+@media (max-width: 767px) {
+  .gt-input { font-size: 16px; min-height: 44px; }
+  .gt-btn { min-height: 44px; }
+  .gt-btn-sm { min-height: 38px; }
+}
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* Print Mode */
 @media print {

@@ -61,7 +61,7 @@ export function BagDrawer({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 320 }}
-            className="fixed right-0 top-0 bottom-0 z-[80] flex w-full max-w-[430px] flex-col border-l border-[var(--line)] bg-[#120e0a]"
+            className="fixed right-0 top-0 bottom-0 z-[80] flex w-full max-w-[430px] flex-col border-l border-[var(--line)] bg-[#120e0a] pb-[env(safe-area-inset-bottom,0px)]"
           >
             <div className="flex items-center justify-between border-b border-[var(--line)] p-6">
               <div>

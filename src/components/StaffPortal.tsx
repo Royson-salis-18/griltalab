@@ -364,7 +364,7 @@ export function StaffPortal({
         </div>
 
         {/* Sub-tabs */}
-        <div className="mb-6 flex flex-wrap gap-2 rounded-2xl border border-[var(--line)] bg-white/[.03] p-1.5">
+        <div className="no-scrollbar mb-6 flex flex-nowrap gap-2 overflow-x-auto rounded-2xl border border-[var(--line)] bg-white/[.03] p-1.5 sm:flex-wrap">
           {[
             ['pos', 'POS Billing', false],
             ['analytics', 'Analytics', true],
@@ -438,7 +438,7 @@ export function StaffPortal({
 
               {/* Quick Code Entry */}
               <div className="mt-4 rounded-2xl border border-[var(--gold)]/30 bg-orange-500/[.06] p-3">
-                <div className="grid grid-cols-[1fr_72px_auto] gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_72px_auto]">
                   <input
                     value={qCode}
                     onChange={(e) => setQCode(e.target.value)}
@@ -779,21 +779,25 @@ export function StaffPortal({
                 </div>
                 <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--mut)]">12 PM – 11 PM</span>
               </div>
-              <div className="grid h-44 grid-cols-12 items-end gap-1.5 border-b border-[var(--line)] pt-4">
-                {hourlyRush.map((h) => (
-                  <div key={h.hour} className="flex h-full flex-col items-center justify-end gap-1" title={`${h.label}: ${h.count} orders · ${money(h.rev)}`}>
-                    {h.count > 0 && <span className="text-[9px] font-bold text-[var(--gold)]">{h.count}</span>}
-                    <i
-                      className="block w-full rounded-t-md bg-gradient-to-t from-[var(--ember)]/70 to-[var(--gold)]"
-                      style={{ height: `${Math.max(h.rev ? 14 : 4, (h.rev / maxHourRev) * 82)}%` }}
-                    />
+              <div className="overflow-x-auto">
+                <div className="min-w-[440px]">
+                  <div className="grid h-44 grid-cols-12 items-end gap-1.5 border-b border-[var(--line)] pt-4">
+                    {hourlyRush.map((h) => (
+                      <div key={h.hour} className="flex h-full flex-col items-center justify-end gap-1" title={`${h.label}: ${h.count} orders · ${money(h.rev)}`}>
+                        {h.count > 0 && <span className="text-[9px] font-bold text-[var(--gold)]">{h.count}</span>}
+                        <i
+                          className="block w-full rounded-t-md bg-gradient-to-t from-[var(--ember)]/70 to-[var(--gold)]"
+                          style={{ height: `${Math.max(h.rev ? 14 : 4, (h.rev / maxHourRev) * 82)}%` }}
+                        />
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-              <div className="mt-2 grid grid-cols-12 text-center font-mono text-[9px] text-[var(--mut)]">
-                {hourlyRush.map((h) => (
-                  <span key={h.hour}>{h.label}</span>
-                ))}
+                  <div className="mt-2 grid grid-cols-12 text-center font-mono text-[9px] text-[var(--mut)]">
+                    {hourlyRush.map((h) => (
+                      <span key={h.hour}>{h.label}</span>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
 

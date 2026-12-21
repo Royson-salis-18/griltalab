@@ -219,7 +219,7 @@ export function CustomerView({
           mouseX.set(0);
           mouseY.set(0);
         }}
-        className="gt-hero-bg relative z-10 grid min-h-[calc(100svh-76px)] grid-cols-1 items-center gap-10 overflow-hidden px-[6vw] pb-28 pt-10 lg:grid-cols-[1.02fr_.98fr] lg:pb-40"
+        className="gt-hero-bg relative z-10 grid min-h-[calc(100svh-76px)] grid-cols-1 items-center gap-8 overflow-hidden px-4 pb-16 pt-6 sm:px-[6vw] sm:pt-10 lg:grid-cols-[1.02fr_.98fr] lg:gap-10 lg:pb-40"
       >
         {/* Interactive ambient ember glow */}
         <motion.div
@@ -302,7 +302,7 @@ export function CustomerView({
         {/* 3D Food Orb + Orbital Rings + Floating Offer Cluster */}
         <motion.div
           style={{ y: heroStageY, perspective: 1100 }}
-          className="relative grid min-h-[370px] place-items-center lg:min-h-[520px]"
+          className="relative grid min-h-[320px] place-items-center sm:min-h-[370px] lg:min-h-[520px]"
         >
           <div className="gt-ring" />
           <div className="gt-ring-inner" />
@@ -320,7 +320,7 @@ export function CustomerView({
             style={{ rotateX: plateRotateX, rotateY: plateRotateY, transformStyle: 'preserve-3d' }}
             animate={{ y: [0, -12, 0] }}
             transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="relative z-10 size-[min(70vw,410px)] overflow-hidden rounded-full border-2 border-[var(--gold)]/50 bg-[#120d09] shadow-[0_0_130px_rgba(255,100,30,.52),inset_0_0_40px_rgba(0,0,0,.65)]"
+            className="relative z-10 size-[min(72vw,330px)] overflow-hidden rounded-full border-2 border-[var(--gold)]/50 bg-[#120d09] shadow-[0_0_110px_rgba(255,100,30,.52),inset_0_0_40px_rgba(0,0,0,.65)] sm:size-[min(64vw,410px)]"
           >
             <AnimatePresence mode="wait">
               <motion.img
@@ -621,7 +621,7 @@ export function CustomerView({
           </button>
         </div>
 
-        <div className="mb-6 flex gap-2 overflow-x-auto pb-2">
+        <div className="no-scrollbar mb-6 flex gap-2 overflow-x-auto pb-2">
           {MENU_TABS.map((tab) => {
             const active = menuTab === tab && !search.trim();
             return (
@@ -875,7 +875,7 @@ export function CustomerView({
                 toast.error('No order found for that mobile number');
               }
             }}
-            className="mb-6 flex gap-2"
+            className="mb-6 flex flex-col gap-2 sm:flex-row"
           >
             <input
               value={trackPhone}
@@ -884,7 +884,7 @@ export function CustomerView({
               placeholder="Enter 10-digit mobile number..."
               className="gt-input flex-1 rounded-full"
             />
-            <button type="submit" className="gt-btn gt-btn-gold gt-btn-sm">
+            <button type="submit" className="gt-btn gt-btn-gold gt-btn-sm shrink-0">
               Track
             </button>
           </form>
@@ -932,7 +932,7 @@ export function CustomerView({
           initial={{ opacity: 0, y: 24, scale: 0.94 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ delay: 1.4, type: 'spring', damping: 22 }}
-          className="gt-glass fixed bottom-20 left-3.5 right-3.5 z-40 border-[var(--gold)]/45 p-4 shadow-2xl sm:bottom-6 sm:left-auto sm:right-6 sm:w-80"
+          className="gt-glass fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] left-3.5 right-3.5 z-40 border-[var(--gold)]/45 p-4 shadow-2xl sm:bottom-6 sm:left-auto sm:right-6 sm:w-80"
         >
           <button onClick={() => setHomePopOpen(false)} className="absolute right-3 top-3 grid size-6 place-items-center rounded-full border border-[var(--line)] text-xs text-[var(--mut)]">
             ×
@@ -960,7 +960,7 @@ export function CustomerView({
       )}
 
       {/* MOBILE BOTTOM NAV */}
-      <div className="fixed bottom-2.5 left-2.5 right-2.5 z-40 flex justify-around rounded-2xl border border-[var(--line)] bg-[#120e0a]/95 py-2 backdrop-blur-lg md:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-40 flex justify-around border-t border-[var(--line)] bg-[#120e0a]/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] pt-2 backdrop-blur-xl md:hidden">
         <a href="#menu" className="flex flex-col items-center gap-0.5 text-[10px] text-[var(--mut)]">
           <Search className="size-4" /> Explore
         </a>
