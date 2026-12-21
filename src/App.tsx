@@ -219,19 +219,11 @@ export default function App() {
                   {mode === 'cashier' ? 'Cashier POS' : 'Admin'}
                 </button>
               ))}
-              {view !== 'customer' && (
-              <button
-                onClick={lockStaffPortal}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/5 px-3 py-2 text-xs font-bold text-[var(--gold)] hover:border-[var(--gold)]"
-              >
-                <LockKeyhole className="size-3.5" /> Lock
-              </button>
-            )}
-          </div>
+            </div>
           )}
 
           <div className="flex items-center gap-2">
-            {view === 'customer' && (
+            {view === 'customer' ? (
               <>
                 <button
                   onClick={() => setRewardsOpen(true)}
@@ -255,8 +247,7 @@ export default function App() {
                   {mobileNav ? <X className="size-4" /> : <Menu className="size-4" />}
                 </button>
               </>
-            )}
-            {view !== 'customer' && (
+            ) : (
               <button
                 onClick={lockStaffPortal}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/5 px-3 py-2 text-xs font-bold text-[var(--gold)] hover:border-[var(--gold)]"

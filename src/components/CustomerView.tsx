@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react';
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Flame, Gift, MapPin, Phone, Plus, Search, ShoppingBag, Sparkles, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -63,6 +63,21 @@ export function CustomerView({
   const [trackedOrder, setTrackedOrder] = useState<OrderRecord | null>(null);
   const [demoStep, setDemoStep] = useState<number | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+
+  // 3D cursor parallax for Hero stage
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 20 });
+  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 20 });
+  const plateRotateY = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
+  const plateRotateX = useTransform(smoothY, [-0.5, 0.5], [10, -10]);
+  const glowX = useTransform(smoothX, [-0.5, 0.5], [-36, 36]);
+  const glowY = useTransform(smoothY, [-0.5, 0.5], [-36, 36]);
+
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+  const heroStageY = useTransform(scrollYProgress, [0, 1], [0, 60]);
+  const heroCopyY = useTransform(scrollYProgress, [0, 1], [0, 28]);
 
   useEffect(() => {
     const t = setTimeout(() => setIntroDone(true), 2350);
@@ -182,50 +197,137 @@ export function CustomerView({
       )}
 
       {/* HERO */}
-      <section id="top" className="gt-hero-bg relative z-10 grid min-h-[calc(100svh-76px)] grid-cols-1 items-center gap-8 px-[6vw] pb-28 pt-12 lg:grid-cols-[1.05fr_.95fr] lg:pb-40">
-        <div>
-          <span className="gt-kicker">Flame-grilled · Karkala</span>
+      <section
+        id="top"
+        ref={heroRef}
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+          mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+        }}
+        onMouseLeave={() => {
+          mouseX.set(0);
+          mouseY.set(0);
+        }}
+        className="gt-hero-bg relative z-10 grid min-h-[calc(100svh-76px)] grid-cols-1 items-center gap-10 overflow-hidden px-[6vw] pb-28 pt-10 lg:grid-cols-[1.02fr_.98fr] lg:pb-40"
+      >
+        {/* Interactive ambient ember glow */}
+        <motion.div
+          style={{ x: glowX, y: glowY }}
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[8%] top-[18%] size-[420px] rounded-full bg-[radial-gradient(circle,rgba(255,110,36,0.28),transparent_68%)] blur-3xl"
+        />
+
+        <motion.div style={{ y: heroCopyY }} className="relative z-20">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, ease: [0.2, 0.8, 0.2, 1] }}
+            className="inline-flex items-center gap-2.5 rounded-full border border-[var(--gold)]/25 bg-white/[.04] px-3.5 py-1.5 backdrop-blur-md"
+          >
+            <span className="size-2 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_12px_#4ade80]" />
+            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-[var(--gold)]">
+              Flame-Grilled · Karkala
+            </span>
+          </motion.div>
+
           <h1 className="mt-5 font-display text-[clamp(3.6rem,9.5vw,7.8rem)] font-normal leading-[0.86] tracking-[-0.04em]">
-            Made <span className="text-[var(--gold)]">slow.</span>
-            <br />
-            <em className="font-serif-it text-[var(--ember)]">Gone fast.</em>
+            <motion.span
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.08, ease: [0.2, 0.8, 0.2, 1] }}
+              className="block"
+            >
+              Made <span className="text-[var(--gold)]">slow.</span>
+            </motion.span>
+            <motion.span
+              initial={{ opacity: 0, y: 48 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+              className="block"
+            >
+              <em className="font-serif-it gt-hero-shimmer">Gone fast.</em>
+            </motion.span>
           </h1>
-          <p className="mt-5 max-w-md text-sm leading-relaxed text-[var(--mut)] md:text-base">
+
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.32 }}
+            className="mt-5 max-w-md text-sm leading-relaxed text-[var(--mut)] md:text-base"
+          >
             Charcoal-kissed chicken, stacked burgers, shawarma rolls and chilled mojitos. Flip the real menu booklet, book a table, and earn rewards on every bite.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.42 }}
+            className="mt-7 flex flex-wrap gap-3"
+          >
             <a href="#menu" className="gt-btn gt-btn-gold">
               Order &amp; explore <ArrowRight className="size-4" />
             </a>
             <a href="#booklet" className="gt-btn gt-btn-ghost">
               Flip booklet
             </a>
-          </div>
-          <div className="mt-7 flex flex-wrap gap-4 font-mono text-[10px] uppercase tracking-[.14em] text-[var(--mut)]">
-            <span className="inline-flex items-center gap-1.5">
-              <i className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#4ade80]" /> Fresh off the fire
-            </span>
-            <span>81 dishes</span>
-            <span>12:45 · 23:00</span>
-          </div>
-        </div>
+          </motion.div>
 
-        {/* 3D Food Orb + Floating Offer Cluster */}
-        <div className="relative grid min-h-[340px] place-items-center lg:min-h-[480px]">
-          <div className="gt-ring" />
           <motion.div
-            animate={{ y: [0, -14, 0], rotateY: [-6, 6, -6] }}
-            transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-            className="relative z-10 size-[min(68vw,390px)] overflow-hidden rounded-full border-2 border-[var(--gold)]/45 shadow-[0_0_110px_rgba(255,100,30,.45)]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.54 }}
+            className="mt-7 flex flex-wrap items-center gap-4 font-mono text-[10px] uppercase tracking-[.14em] text-[var(--mut)]"
           >
-            <img
-              src={dishPhoto(featDish.id)}
-              alt={featDish.name}
-              onError={(e) => {
-                e.currentTarget.src = catFallbackPhoto(featDish.cat);
-              }}
-              className="size-full object-cover"
-            />
+            <span className="inline-flex items-center gap-1.5 text-[var(--cream)]/90">
+              <Flame className="size-3.5 text-[var(--fire)]" /> Live charcoal fire
+            </span>
+            <span>·</span>
+            <span>81 signature dishes</span>
+            <span>·</span>
+            <span>12:45 – 23:00</span>
+          </motion.div>
+        </motion.div>
+
+        {/* 3D Food Orb + Orbital Rings + Floating Offer Cluster */}
+        <motion.div
+          style={{ y: heroStageY, perspective: 1100 }}
+          className="relative grid min-h-[370px] place-items-center lg:min-h-[520px]"
+        >
+          <div className="gt-ring" />
+          <div className="gt-ring-inner" />
+
+          {/* Orbiting Floating Badges */}
+          <motion.div
+            animate={{ y: [0, -8, 0] }}
+            transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+            className="gt-glass absolute left-2 top-6 z-20 hidden items-center gap-2 rounded-full px-3.5 py-2 text-[11px] font-bold shadow-lg sm:inline-flex"
+          >
+            <Sparkles className="size-3.5 text-[var(--gold)]" /> Charcoal Kissed
+          </motion.div>
+
+          <motion.div
+            style={{ rotateX: plateRotateX, rotateY: plateRotateY, transformStyle: 'preserve-3d' }}
+            animate={{ y: [0, -12, 0] }}
+            transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="relative z-10 size-[min(70vw,410px)] overflow-hidden rounded-full border-2 border-[var(--gold)]/50 bg-[#120d09] shadow-[0_0_130px_rgba(255,100,30,.52),inset_0_0_40px_rgba(0,0,0,.65)]"
+          >
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={featDish.id}
+                src={dishPhoto(featDish.id)}
+                alt={featDish.name}
+                initial={{ opacity: 0, scale: 1.12, rotate: -4 }}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                exit={{ opacity: 0, scale: 0.94, rotate: 4 }}
+                transition={{ duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }}
+                onError={(e) => {
+                  e.currentTarget.src = catFallbackPhoto(featDish.cat);
+                }}
+                className="size-full object-cover"
+              />
+            </AnimatePresence>
+            <div className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-t from-black/40 via-transparent to-white/10" />
           </motion.div>
 
           {/* 3 Floating Offer Cards on Right */}
@@ -233,11 +335,12 @@ export function CustomerView({
             {FEATURED_BEST.slice(0, 3).map((d, idx) => (
               <motion.button
                 key={d.id}
-                initial={{ opacity: 0, x: 24 }}
+                initial={{ opacity: 0, x: 28 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: idx * 0.12 }}
+                transition={{ delay: 0.2 + idx * 0.12, ease: [0.2, 0.8, 0.2, 1] }}
+                whileHover={{ x: -6, scale: 1.02 }}
                 onClick={() => onAddCart(d)}
-                className={`gt-glass relative grid gap-1 p-3 text-left transition hover:-translate-x-1 hover:border-[var(--gold)]/60 ${
+                className={`gt-glass relative grid gap-1 p-3 text-left transition-colors hover:border-[var(--gold)]/65 ${
                   idx === 1 ? 'ml-4' : idx === 2 ? 'ml-1.5' : ''
                 }`}
               >
@@ -251,35 +354,83 @@ export function CustomerView({
             ))}
           </div>
 
-          <motion.div
-            key={featDish.id}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="gt-glass z-20 mt-4 w-full max-w-[280px] p-4 sm:absolute sm:bottom-2 sm:left-0 sm:mt-0"
-          >
-            <span className="font-mono text-[10px] uppercase tracking-[.18em] text-[var(--gold)]">Bestseller · {featDish.category}</span>
-            <b className="mt-1 block font-display text-lg font-medium">{featDish.name}</b>
-            <div className="mt-2.5 flex items-center justify-between">
-              <strong className="font-display text-2xl font-medium text-[var(--gold)]">{priceText(featDish)}</strong>
-              <button onClick={() => onAddCart(featDish)} className="gt-btn gt-btn-gold gt-btn-sm">
-                + Add
-              </button>
-            </div>
-          </motion.div>
-        </div>
+          {/* Spotlight Dish Card + Carousel Controls */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={featDish.id}
+              initial={{ opacity: 0, y: 14, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.96 }}
+              transition={{ duration: 0.35 }}
+              className="gt-glass z-20 mt-4 w-full max-w-[300px] p-4 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.85)] sm:absolute sm:bottom-2 sm:left-0 sm:mt-0"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-[.18em] text-[var(--gold)]">
+                  Bestseller · {featDish.category}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label="Previous featured dish"
+                    onClick={() => setFeatIdx((i) => (i - 1 + FEATURED_BEST.length) % FEATURED_BEST.length)}
+                    className="grid size-6 place-items-center rounded-full border border-[var(--line)] bg-white/5 text-[var(--mut)] hover:text-[var(--gold)]"
+                  >
+                    <ChevronLeft className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next featured dish"
+                    onClick={() => setFeatIdx((i) => (i + 1) % FEATURED_BEST.length)}
+                    className="grid size-6 place-items-center rounded-full border border-[var(--line)] bg-white/5 text-[var(--mut)] hover:text-[var(--gold)]"
+                  >
+                    <ChevronRight className="size-3.5" />
+                  </button>
+                </div>
+              </div>
+              <b className="mt-1 block font-display text-lg font-medium">{featDish.name}</b>
+              <div className="mt-2.5 flex items-center justify-between">
+                <strong className="font-display text-2xl font-medium text-[var(--gold)]">{priceText(featDish)}</strong>
+                <button onClick={() => onAddCart(featDish)} className="gt-btn gt-btn-gold gt-btn-sm">
+                  + Add
+                </button>
+              </div>
+              <div className="mt-3 flex gap-1">
+                {FEATURED_BEST.map((d, i) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    aria-label={`Show ${d.name}`}
+                    onClick={() => setFeatIdx(i)}
+                    className={`h-1 rounded-full transition-all ${
+                      i === featIdx ? 'w-6 bg-[var(--gold)]' : 'w-1.5 bg-white/20 hover:bg-white/40'
+                    }`}
+                  />
+                ))}
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </motion.div>
 
         {/* Bottom 4 Tiles */}
-        <div className="grid grid-cols-2 gap-2.5 lg:absolute lg:bottom-8 lg:left-[6vw] lg:right-[6vw] lg:grid-cols-4">
+        <div className="relative z-20 grid grid-cols-2 gap-2.5 lg:absolute lg:bottom-8 lg:left-[6vw] lg:right-[6vw] lg:grid-cols-4">
           {[
             ['#specials', 'Specials', "Tonight's deals"],
             ['#booklet', 'Flip booklet', '12 real pages'],
             ['#booking', 'Book a table', 'Reserve in seconds'],
             ['#orders', 'Track order', 'Live status'],
-          ].map(([href, title, sub]) => (
-            <a key={href} href={href} className="gt-glass p-3.5 transition hover:-translate-y-1 hover:border-[var(--gold)]/50">
+          ].map(([href, title, sub], idx) => (
+            <motion.a
+              key={href}
+              href={href}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.45 + idx * 0.08 }}
+              whileHover={{ y: -4 }}
+              className="gt-glass p-3.5 transition-colors hover:border-[var(--gold)]/55"
+            >
               <b className="block font-display text-lg font-medium">{title}</b>
               <small className="text-[11px] text-[var(--mut)]">{sub}</small>
-            </a>
+            </motion.a>
           ))}
         </div>
       </section>

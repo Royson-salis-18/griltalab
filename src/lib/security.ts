@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 export type StaffRole = 'cashier' | 'admin';
 
 const SALT = 'GT-KARKALA-2026-SEC-V1::';

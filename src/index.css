@@ -123,17 +123,29 @@ body {
 /* Hero & Marquee */
 .gt-hero-bg {
   background:
-    radial-gradient(38% 38% at 72% 42%, rgba(255, 90, 31, 0.34), transparent 70%),
-    radial-gradient(30% 30% at 18% 85%, rgba(243, 199, 122, 0.18), transparent 70%),
+    radial-gradient(44% 46% at 72% 42%, rgba(255, 90, 31, 0.36), transparent 72%),
+    radial-gradient(32% 34% at 18% 82%, rgba(243, 199, 122, 0.18), transparent 70%),
+    radial-gradient(24% 24% at 50% 10%, rgba(255, 154, 60, 0.12), transparent 65%),
     var(--bg);
+}
+.gt-hero-shimmer {
+  background: linear-gradient(105deg, #fff1cf 0%, var(--gold) 32%, var(--ember) 64%, var(--fire) 85%, #fff1cf 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hero-sheen 6.5s linear infinite;
+}
+@keyframes hero-sheen {
+  to { background-position: -220% 0; }
 }
 .gt-ring {
   position: absolute;
-  width: min(82%, 490px);
+  width: min(86%, 510px);
   aspect-ratio: 1;
   border-radius: 50%;
   border: 1px dashed rgba(243, 199, 122, 0.38);
-  animation: spin 40s linear infinite;
+  animation: spin 38s linear infinite;
   pointer-events: none;
 }
 .gt-ring::after {
@@ -146,9 +158,31 @@ body {
   margin-left: -5px;
   border-radius: 50%;
   background: var(--gold);
-  box-shadow: 0 0 20px var(--gold);
+  box-shadow: 0 0 22px var(--gold), 0 0 42px var(--fire);
+}
+.gt-ring-inner {
+  position: absolute;
+  width: min(74%, 438px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 120, 40, 0.22);
+  animation: spin-rev 26s linear infinite;
+  pointer-events: none;
+}
+.gt-ring-inner::before {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--fire);
+  box-shadow: 0 0 18px var(--fire);
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spin-rev { to { transform: rotate(-360deg); } }
 
 .gt-marquee {
   overflow: hidden;
