@@ -308,14 +308,25 @@ export function CustomerView({
 
           <motion.a
             href="#booking"
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.48 }}
-            className="mt-4 inline-flex items-center gap-2 rounded-2xl border border-[var(--gold)]/30 bg-[var(--gold)]/[.08] px-3.5 py-2 text-xs text-[var(--cream)] transition hover:border-[var(--gold)]/60"
+            whileHover={{ y: -2 }}
+            className="gt-glass mt-6 flex w-full max-w-xl flex-col justify-between gap-3 border-[var(--gold)]/45 bg-gradient-to-r from-[#ff5a1f]/15 via-[#f3c77a]/10 to-transparent p-4 shadow-[0_18px_40px_-16px_rgba(255,100,30,0.45)] transition hover:border-[var(--gold)] sm:flex-row sm:items-center sm:p-5"
           >
-            <Sparkles className="size-3.5 shrink-0 text-[var(--gold)]" />
-            <span>
-              <b className="text-[var(--gold)]">Private Event Room (5–10 people):</b> Birthdays, Anniversaries &amp; College Farewells available →
+            <div>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--gold)]">
+                <Sparkles className="size-3.5" /> Private Party Room · 5–10 Guests
+              </span>
+              <b className="mt-1 block font-display text-xl leading-tight text-[var(--cream)] sm:text-2xl">
+                Birthdays, Anniversaries &amp; College Farewells
+              </b>
+              <span className="mt-1 block text-xs text-[var(--mut)]">
+                Dedicated 5–10 person room with custom buckets, grills &amp; table setup.
+              </span>
+            </div>
+            <span className="gt-btn gt-btn-gold gt-btn-sm shrink-0">
+              Book Event →
             </span>
           </motion.a>
 
