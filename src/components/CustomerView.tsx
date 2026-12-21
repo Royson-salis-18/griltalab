@@ -665,7 +665,10 @@ export function CustomerView({
           <h2 className="mt-3 font-display text-[clamp(3.2rem,7.5vw,6.8rem)] font-normal leading-[0.88] tracking-[-0.04em]">
             Pick your <em className="font-serif-it text-[var(--ember)]">craving</em>
           </h2>
-          <p className="mt-3 text-sm text-[var(--mut)]">Start with our specials below, or pick a category / search across all 81 dishes.</p>
+          <p className="mt-3 text-sm text-[var(--mut)]">
+            Start with our specials below, or pick a category / search across all 81 dishes.{' '}
+            <b className="text-[var(--gold)]">Order direct here for zero app markup &amp; full loyalty points.</b>
+          </p>
         </motion.div>
 
         {/* Frictionless 1-Tap Reorder for Returning Guests */}
@@ -933,10 +936,15 @@ export function CustomerView({
             </div>
             <div className="mt-8 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-4 text-xs">
               <div>
-                <small className="block text-[9px] font-bold uppercase tracking-widest text-[var(--gold)]">Location</small>
-                <b className="flex items-center gap-1.5 pt-1">
-                  <MapPin className="size-3.5 text-[var(--gold)]" /> Karkala Bus Stop, Sanoor
-                </b>
+                <small className="block text-[9px] font-bold uppercase tracking-widest text-[var(--gold)]">Location &amp; Directions</small>
+                <a
+                  href="https://maps.google.com/?q=Grill+Talab+Karkala+Bus+Stop+Sanoor"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 pt-1 font-bold hover:text-[var(--gold)]"
+                >
+                  <MapPin className="size-3.5 text-[var(--gold)]" /> Karkala Bus Stop, Sanoor ↗
+                </a>
               </div>
               <div>
                 <small className="block text-[9px] font-bold uppercase tracking-widest text-[var(--gold)]">Direct Line</small>
@@ -1065,7 +1073,14 @@ export function CustomerView({
             <ul className="space-y-2.5">
               <li className="flex items-start gap-2 text-[var(--cream)]/90">
                 <MapPin className="mt-0.5 size-3.5 shrink-0 text-[var(--gold)]" />
-                <span>Karkala Bus Stop, Sanoor, Karnataka</span>
+                <a
+                  href="https://maps.google.com/?q=Grill+Talab+Karkala+Bus+Stop+Sanoor"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[var(--gold)] hover:underline"
+                >
+                  Karkala Bus Stop, Sanoor, Karnataka ↗
+                </a>
               </li>
               <li>Open Daily · 12:45 PM – 11:00 PM</li>
               <li>
