@@ -59,6 +59,7 @@ export function CustomerView({
   const [search, setSearch] = useState('');
   const [vegOnly, setVegOnly] = useState(false);
   const [homePopOpen, setHomePopOpen] = useState(true);
+  const [eventPopOpen, setEventPopOpen] = useState(true);
   const [bName, setBName] = useState('');
   const [bPhone, setBPhone] = useState('');
   const [bDate, setBDate] = useState(todayStr());
@@ -306,30 +307,6 @@ export function CustomerView({
               Flip booklet
             </a>
           </motion.div>
-
-          <motion.a
-            href="#booking"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.48 }}
-            whileHover={{ y: -2 }}
-            className="gt-glass mt-6 flex w-full max-w-lg flex-col justify-between gap-3 border-[var(--gold)]/45 bg-gradient-to-r from-[#ff5a1f]/15 via-[#f3c77a]/10 to-transparent p-4 shadow-[0_18px_40px_-16px_rgba(255,100,30,0.45)] transition hover:border-[var(--gold)] sm:flex-row sm:items-center sm:p-5"
-          >
-            <div>
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--gold)]">
-                <Sparkles className="size-3.5" /> Private Party Room · 5–10 Guests
-              </span>
-              <b className="mt-1 block font-display text-xl leading-tight text-[var(--cream)] sm:text-2xl">
-                Birthdays, Anniversaries &amp; College Farewells
-              </b>
-              <span className="mt-1 block text-xs text-[var(--mut)]">
-                Private room with comfortable seating area for 5–10 guests. Order directly from the menu.
-              </span>
-            </div>
-            <span className="gt-btn gt-btn-gold gt-btn-sm shrink-0">
-              Book Event →
-            </span>
-          </motion.a>
 
           <motion.div
             initial={{ opacity: 0 }}
@@ -1112,6 +1089,63 @@ export function CustomerView({
           <span>Eat. Earn. Repeat. · Protected POS &amp; Analytics</span>
         </div>
       </footer>
+
+      {/* EVENT ROOM HOVERING POP-UP ON VISIT */}
+      <AnimatePresence>
+        {introDone && eventPopOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setEventPopOpen(false)}
+            className="fixed inset-0 z-[75] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 16 }}
+              transition={{ type: 'spring', damping: 24, stiffness: 280 }}
+              onClick={(e) => e.stopPropagation()}
+              className="gt-glass relative w-full max-w-lg border-[var(--gold)]/55 bg-gradient-to-br from-[#ff5a1f]/15 via-[#18110c] to-[#0b0805] p-6 shadow-[0_30px_80px_-20px_rgba(255,100,30,0.55)] sm:p-8"
+            >
+              <button
+                type="button"
+                aria-label="Close event announcement"
+                onClick={() => setEventPopOpen(false)}
+                className="absolute right-4 top-4 grid size-9 place-items-center rounded-full border border-[var(--line)] bg-white/5 text-lg text-[var(--mut)] transition hover:border-[var(--gold)] hover:text-[var(--gold)]"
+              >
+                ×
+              </button>
+
+              <span className="gt-kicker">Private Party Room · 5–10 Guests</span>
+              <h3 className="mt-3 font-display text-4xl leading-[0.92] text-[var(--cream)] sm:text-5xl">
+                Birthdays, Anniversaries &amp;{' '}
+                <em className="font-serif-it text-[var(--ember)]">College Farewells</em>
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--mut)]">
+                Private room with comfortable seating area for <b className="text-[var(--cream)]">5–10 people</b> available for celebrations and group get-togethers. Order directly from the Grill Talab menu.
+              </p>
+
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a
+                  href="#booking"
+                  onClick={() => setEventPopOpen(false)}
+                  className="gt-btn gt-btn-gold"
+                >
+                  <CalendarDays className="size-4" /> Book Event Room →
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setEventPopOpen(false)}
+                  className="gt-btn gt-btn-ghost"
+                >
+                  Explore Menu
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* HOME REWARDS POP-UP */}
       {homePopOpen && (
