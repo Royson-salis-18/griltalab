@@ -365,8 +365,8 @@ export function CustomerView({
             <div className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-t from-black/40 via-transparent to-white/10" />
           </motion.div>
 
-          {/* 3 Floating Offer Cards on Right */}
-          <div className="hidden flex-col gap-2.5 sm:absolute sm:right-0 sm:top-6 sm:z-20 sm:flex sm:w-48">
+          {/* 3 Floating Offer Cards on Right (xl+ so tablet/small laptop stays uncluttered) */}
+          <div className="hidden flex-col gap-2.5 xl:absolute xl:right-0 xl:top-6 xl:z-20 xl:flex xl:w-48">
             {FEATURED_BEST.slice(0, 3).map((d, idx) => (
               <motion.button
                 key={d.id}
@@ -478,8 +478,9 @@ export function CustomerView({
         </motion.div>
       </div>
 
-      {/* TONIGHT'S HEAT — Matches Reference Screenshot (42% Photo Left / 58% Content Right) */}
-      <section id="specials" className="relative z-10 overflow-hidden px-4 py-16 md:px-[6vw] md:py-24">
+      {/* TONIGHT'S HEAT — Aligned across all viewports */}
+      <section id="specials" className="relative z-10 overflow-hidden px-4 py-14 md:px-8 md:py-20">
+        <div className="mx-auto max-w-7xl">
         <motion.div
           initial={{ opacity: 0, x: -42 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -542,10 +543,12 @@ export function CustomerView({
             );
           })}
         </div>
+        </div>
       </section>
 
       {/* REAL 3D FLIP-BOOK MENU (Desktop / Tablet only) */}
-      <section id="booklet" className="relative z-10 hidden overflow-hidden border-y border-[var(--line)] bg-black/25 px-4 py-16 md:block md:px-[6vw] md:py-24">
+      <section id="booklet" className="relative z-10 hidden overflow-hidden border-y border-[var(--line)] bg-black/25 px-4 py-14 md:block md:px-8 md:py-20">
+        <div className="mx-auto max-w-7xl">
         <motion.div
           initial={{ opacity: 0, y: 36 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -610,10 +613,12 @@ export function CustomerView({
             <ChevronRight className="size-5" />
           </button>
         </div>
+        </div>
       </section>
 
       {/* SOCIAL PROOF — Why Karkala Comes Back (Always Visible) */}
-      <section id="reviews" className="relative z-10 border-t border-[var(--line)] bg-white/[.02] px-4 py-12 md:px-[6vw] md:py-16">
+      <section id="reviews" className="relative z-10 border-t border-[var(--line)] bg-white/[.02] px-4 py-12 md:px-8 md:py-16">
+        <div className="mx-auto max-w-7xl">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="gt-kicker">4.9★ Rated · 1,200+ Local Diners</span>
@@ -643,10 +648,12 @@ export function CustomerView({
             </motion.div>
           ))}
         </div>
+        </div>
       </section>
 
-      {/* PICK YOUR CRAVING (Matches Screenshot) */}
-      <section id="menu" className="relative z-10 overflow-hidden px-4 py-16 md:px-[6vw] md:py-24">
+      {/* PICK YOUR CRAVING */}
+      <section id="menu" className="relative z-10 overflow-hidden px-4 py-14 md:px-8 md:py-20">
+        <div className="mx-auto max-w-7xl">
         <motion.div
           initial={{ opacity: 0, x: -36 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -780,10 +787,12 @@ export function CustomerView({
             );
           })}
         </div>
+        </div>
       </section>
 
-      {/* BOOK A TABLE */}
-      <section id="booking" className="relative z-10 overflow-hidden border-t border-[var(--line)] bg-black/25 px-4 py-16 md:px-[6vw] md:py-24">
+      {/* BOOK A TABLE & EVENTS */}
+      <section id="booking" className="relative z-10 overflow-hidden border-t border-[var(--line)] bg-black/25 px-4 py-14 md:px-8 md:py-20">
+        <div className="mx-auto max-w-7xl">
         <div className="mb-8 max-w-3xl">
           <span className="gt-kicker">Tables &amp; Private Event Room · 5–10 Guests</span>
           <h2 className="mt-3 font-display text-[clamp(3.2rem,7.5vw,6.8rem)] font-normal leading-[0.88] tracking-[-0.04em]">
@@ -938,10 +947,12 @@ export function CustomerView({
             </div>
           </div>
         </div>
+        </div>
       </section>
 
       {/* TRACK YOUR FOOD */}
-      <section id="orders" className="relative z-10 overflow-hidden px-4 py-16 md:px-[6vw] md:py-24">
+      <section id="orders" className="relative z-10 overflow-hidden px-4 py-14 md:px-8 md:py-20">
+        <div className="mx-auto max-w-7xl">
         <motion.div
           initial={{ opacity: 0, x: -36 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -1014,6 +1025,7 @@ export function CustomerView({
             {trackedOrder ? `Order ${trackedOrder.no} · ${money(trackedOrder.total)} · ${trackedOrder.status}` : 'Enter your mobile above or tap Live demo to preview.'}
           </p>
         </motion.div>
+        </div>
       </section>
 
       {/* FOOTER */}
@@ -1106,7 +1118,7 @@ export function CustomerView({
               exit={{ opacity: 0, scale: 0.94, y: 16 }}
               transition={{ type: 'spring', damping: 24, stiffness: 280 }}
               onClick={(e) => e.stopPropagation()}
-              className="gt-glass relative w-full max-w-lg border-[var(--gold)]/55 bg-gradient-to-br from-[#ff5a1f]/15 via-[#18110c] to-[#0b0805] p-6 shadow-[0_30px_80px_-20px_rgba(255,100,30,0.55)] sm:p-8"
+              className="gt-glass relative max-h-[90svh] w-full max-w-lg overflow-y-auto border-[var(--gold)]/55 bg-gradient-to-br from-[#ff5a1f]/15 via-[#18110c] to-[#0b0805] p-6 shadow-[0_30px_80px_-20px_rgba(255,100,30,0.55)] sm:p-8"
             >
               <button
                 type="button"
