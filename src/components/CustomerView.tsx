@@ -75,9 +75,13 @@ export function CustomerView({
   const glowX = useTransform(smoothX, [-0.5, 0.5], [-36, 36]);
   const glowY = useTransform(smoothY, [-0.5, 0.5], [-36, 36]);
 
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const heroStageY = useTransform(scrollYProgress, [0, 1], [0, 60]);
-  const heroCopyY = useTransform(scrollYProgress, [0, 1], [0, 28]);
+  const { scrollYProgress } = useScroll();
+  const scrollBarScale = useSpring(scrollYProgress, { stiffness: 140, damping: 24, restDelta: 0.001 });
+  const marqueeX = useTransform(scrollYProgress, [0, 1], ['0%', '-18%']);
+
+  const { scrollYProgress: heroScroll } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+  const heroStageY = useTransform(heroScroll, [0, 1], [0, 60]);
+  const heroCopyY = useTransform(heroScroll, [0, 1], [0, 28]);
 
   useEffect(() => {
     const t = setTimeout(() => setIntroDone(true), 2350);
@@ -179,6 +183,12 @@ export function CustomerView({
 
   return (
     <div className="relative min-h-svh pb-24 md:pb-0">
+      {/* Cinematic Scroll Progress Bar */}
+      <motion.div
+        style={{ scaleX: scrollBarScale }}
+        aria-hidden="true"
+        className="fixed left-0 right-0 top-0 z-[70] h-[3px] origin-left bg-gradient-to-r from-[var(--gold)] via-[var(--ember)] to-[var(--fire)] shadow-[0_0_12px_rgba(255,90,31,0.75)]"
+      />
       <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-0 opacity-50" />
 
       {!introDone && (
@@ -435,31 +445,42 @@ export function CustomerView({
         </div>
       </section>
 
-      {/* Marquee */}
+      {/* Marquee (scroll-accelerated) */}
       <div className="gt-marquee">
-        <div className="gt-marquee-track">
+        <motion.div style={{ x: marqueeX }} className="gt-marquee-track">
           BIG FLAVOUR ✳ CHARCOAL FIRE ✳ LOCAL LOVE ✳ FRESHLY MADE ✳ BIG FLAVOUR ✳ CHARCOAL FIRE ✳ LOCAL LOVE ✳ FRESHLY MADE ✳
-        </div>
+        </motion.div>
       </div>
 
       {/* TONIGHT'S HEAT — Matches Reference Screenshot (42% Photo Left / 58% Content Right) */}
-      <section id="specials" className="relative z-10 px-4 py-16 md:px-[6vw] md:py-24">
-        <div className="mb-10 max-w-3xl">
+      <section id="specials" className="relative z-10 overflow-hidden px-4 py-16 md:px-[6vw] md:py-24">
+        <motion.div
+          initial={{ opacity: 0, x: -42 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
+          className="mb-10 max-w-3xl"
+        >
           <span className="gt-kicker">Specials &amp; bestsellers</span>
           <h2 className="mt-3 font-display text-[clamp(3.2rem,7.5vw,6.8rem)] font-normal leading-[0.88] tracking-[-0.04em]">
             Tonight's <em className="font-serif-it text-[var(--ember)]">heat</em>
           </h2>
-        </div>
+        </motion.div>
 
         <div className="spec-scroll md:grid md:grid-cols-2 md:gap-5">
-          {SPECIAL_OFFERS.map((offer) => {
+          {SPECIAL_OFFERS.map((offer, idx) => {
             const v = VARIANT_BY_KEY[offer.key];
             const dish = DISHES.find((d) => d.id === v?.id) ?? DISHES[0];
+            const fromLeft = idx % 2 === 0;
             return (
               <motion.article
                 key={offer.key}
-                whileHover={{ y: -4 }}
-                className="spec-card-m group flex flex-col overflow-hidden rounded-[24px] border border-[var(--line)] bg-gradient-to-br from-white/[0.05] to-white/[0.01] transition hover:border-[var(--gold)]/55 hover:shadow-[0_24px_48px_-18px_rgba(255,100,30,.38)] md:grid md:grid-cols-[42%_58%]"
+                initial={{ opacity: 0, x: fromLeft ? -56 : 56, y: 24, rotate: fromLeft ? -1.5 : 1.5, scale: 0.94 }}
+                whileInView={{ opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.18 }}
+                transition={{ duration: 0.68, delay: (idx % 2) * 0.1, ease: [0.2, 0.8, 0.2, 1] }}
+                whileHover={{ y: -6, scale: 1.015 }}
+                className="spec-card-m group flex flex-col overflow-hidden rounded-[24px] border border-[var(--line)] bg-gradient-to-br from-white/[0.05] to-white/[0.01] transition-colors hover:border-[var(--gold)]/55 hover:shadow-[0_24px_48px_-18px_rgba(255,100,30,.38)] md:grid md:grid-cols-[42%_58%]"
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-black/40 md:aspect-auto md:min-h-[220px]">
                   <img
@@ -497,37 +518,51 @@ export function CustomerView({
       </section>
 
       {/* REAL 3D FLIP-BOOK MENU */}
-      <section id="booklet" className="relative z-10 border-y border-[var(--line)] bg-black/25 px-4 py-16 md:px-[6vw] md:py-24">
-        <div className="mb-10 max-w-3xl">
+      <section id="booklet" className="relative z-10 overflow-hidden border-y border-[var(--line)] bg-black/25 px-4 py-16 md:px-[6vw] md:py-24">
+        <motion.div
+          initial={{ opacity: 0, y: 36 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
+          className="mb-10 max-w-3xl"
+        >
           <span className="gt-kicker">Official menu booklet</span>
           <h2 className="mt-3 font-display text-[clamp(3.2rem,7.5vw,6.8rem)] font-normal leading-[0.88] tracking-[-0.04em]">
             Flip <em className="font-serif-it text-[var(--ember)]">through</em>
           </h2>
           <p className="mt-2 text-sm text-[var(--mut)]">Tap either side of the booklet to turn the 12 printed pages.</p>
-        </div>
+        </motion.div>
 
-        <div
-          className={`book ${turned === 0 ? 'closed' : turned === 6 ? 'end' : ''}`}
-          onClick={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            const dir = e.clientX > r.left + r.width / 2 ? 1 : -1;
-            setTurned((t) => Math.max(0, Math.min(6, t + dir)));
-          }}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9, y: 48, rotateX: 10 }}
+          whileInView={{ opacity: 1, scale: 1, y: 0, rotateX: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.85, ease: [0.2, 0.8, 0.2, 1] }}
+          style={{ perspective: 1400 }}
         >
-          {Array.from({ length: 6 }, (_, i) => {
-            const isFlipped = i < turned;
-            return (
-              <div key={i} className={`leaf ${isFlipped ? 'flipped' : ''}`} style={{ zIndex: isFlipped ? i + 1 : 6 - i }}>
-                <div className="face front">
-                  <img src={BOOKLET_PAGES[2 * i]} alt={`Menu page ${2 * i + 1}`} loading="lazy" />
+          <div
+            className={`book ${turned === 0 ? 'closed' : turned === 6 ? 'end' : ''}`}
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              const dir = e.clientX > r.left + r.width / 2 ? 1 : -1;
+              setTurned((t) => Math.max(0, Math.min(6, t + dir)));
+            }}
+          >
+            {Array.from({ length: 6 }, (_, i) => {
+              const isFlipped = i < turned;
+              return (
+                <div key={i} className={`leaf ${isFlipped ? 'flipped' : ''}`} style={{ zIndex: isFlipped ? i + 1 : 6 - i }}>
+                  <div className="face front">
+                    <img src={BOOKLET_PAGES[2 * i]} alt={`Menu page ${2 * i + 1}`} loading="lazy" />
+                  </div>
+                  <div className="face back">
+                    <img src={BOOKLET_PAGES[2 * i + 1]} alt={`Menu page ${2 * i + 2}`} loading="lazy" />
+                  </div>
                 </div>
-                <div className="face back">
-                  <img src={BOOKLET_PAGES[2 * i + 1]} alt={`Menu page ${2 * i + 2}`} loading="lazy" />
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </motion.div>
 
         <div className="mt-7 flex items-center justify-center gap-5">
           <button
@@ -551,14 +586,20 @@ export function CustomerView({
       </section>
 
       {/* PICK YOUR CRAVING (Matches Screenshot) */}
-      <section id="menu" className="relative z-10 px-4 py-16 md:px-[6vw] md:py-24">
-        <div className="mb-8 max-w-3xl">
+      <section id="menu" className="relative z-10 overflow-hidden px-4 py-16 md:px-[6vw] md:py-24">
+        <motion.div
+          initial={{ opacity: 0, x: -36 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
+          className="mb-8 max-w-3xl"
+        >
           <span className="gt-kicker">Order online · 81 dishes</span>
           <h2 className="mt-3 font-display text-[clamp(3.2rem,7.5vw,6.8rem)] font-normal leading-[0.88] tracking-[-0.04em]">
             Pick your <em className="font-serif-it text-[var(--ember)]">craving</em>
           </h2>
           <p className="mt-3 text-sm text-[var(--mut)]">Start with our specials below, or pick a category / search across all 81 dishes.</p>
-        </div>
+        </motion.div>
 
         <div className="mb-4 flex flex-wrap items-center gap-3 border-y border-[var(--line)] py-4">
           <div className="flex min-w-[220px] flex-1 items-center gap-3 rounded-full border border-[var(--line)] bg-white/[0.03] px-4 focus-within:border-[var(--gold)]/65">
@@ -605,12 +646,13 @@ export function CustomerView({
             return (
               <motion.article
                 key={dish.id}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: Math.min(idx * 0.03, 0.2) }}
+                initial={{ opacity: 0, y: 34, scale: 0.92, rotate: idx % 2 === 0 ? -1.2 : 1.2 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{ duration: 0.55, delay: Math.min((idx % 4) * 0.06, 0.24), ease: [0.2, 0.8, 0.2, 1] }}
+                whileHover={{ y: -6, scale: 1.02 }}
                 onClick={() => onOpenDish(dish)}
-                className="gt-glass flex cursor-pointer flex-col overflow-hidden transition hover:-translate-y-1 hover:border-[var(--gold)]/45"
+                className="gt-glass flex cursor-pointer flex-col overflow-hidden transition-colors hover:border-[var(--gold)]/45 hover:shadow-[0_20px_40px_-16px_rgba(255,110,36,0.32)]"
               >
                 <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-black/40">
                   <img
@@ -654,16 +696,29 @@ export function CustomerView({
       </section>
 
       {/* BOOK A TABLE */}
-      <section id="booking" className="relative z-10 border-t border-[var(--line)] bg-black/25 px-4 py-16 md:px-[6vw] md:py-24">
-        <div className="mb-8 max-w-3xl">
+      <section id="booking" className="relative z-10 overflow-hidden border-t border-[var(--line)] bg-black/25 px-4 py-16 md:px-[6vw] md:py-24">
+        <motion.div
+          initial={{ opacity: 0, x: -36 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
+          className="mb-8 max-w-3xl"
+        >
           <span className="gt-kicker">Reservations</span>
           <h2 className="mt-3 font-display text-[clamp(3.2rem,7.5vw,6.8rem)] font-normal leading-[0.88] tracking-[-0.04em]">
             Book a <em className="font-serif-it text-[var(--ember)]">table</em>
           </h2>
-        </div>
+        </motion.div>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <form onSubmit={handleBooking} className="gt-glass grid gap-4 p-6 sm:grid-cols-2">
+          <motion.form
+            onSubmit={handleBooking}
+            initial={{ opacity: 0, x: -48, y: 20 }}
+            whileInView={{ opacity: 1, x: 0, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
+            className="gt-glass grid gap-4 p-6 sm:grid-cols-2"
+          >
             <label className="text-xs font-bold uppercase tracking-wider text-[var(--mut)]">
               Name
               <input value={bName} onChange={(e) => setBName(e.target.value)} required placeholder="Your full name" className="gt-input mt-1.5" />
@@ -727,9 +782,15 @@ export function CustomerView({
             <button type="submit" className="gt-btn gt-btn-gold sm:col-span-2">
               Request table →
             </button>
-          </form>
+          </motion.form>
 
-          <div className="gt-glass flex flex-col justify-between p-6">
+          <motion.div
+            initial={{ opacity: 0, x: 48, y: 20 }}
+            whileInView={{ opacity: 1, x: 0, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.7, delay: 0.1, ease: [0.2, 0.8, 0.2, 1] }}
+            className="gt-glass flex flex-col justify-between p-6"
+          >
             <div>
               <div className="mb-4 flex items-center justify-between gap-2">
                 <h3 className="font-display text-3xl">Your requests</h3>
@@ -771,20 +832,32 @@ export function CustomerView({
                 </a>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* TRACK YOUR FOOD */}
-      <section id="orders" className="relative z-10 px-4 py-16 md:px-[6vw] md:py-24">
-        <div className="mb-8 max-w-3xl">
+      <section id="orders" className="relative z-10 overflow-hidden px-4 py-16 md:px-[6vw] md:py-24">
+        <motion.div
+          initial={{ opacity: 0, x: -36 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
+          className="mb-8 max-w-3xl"
+        >
           <span className="gt-kicker">Order online</span>
           <h2 className="mt-3 font-display text-[clamp(3.2rem,7.5vw,6.8rem)] font-normal leading-[0.88] tracking-[-0.04em]">
             Track your <em className="font-serif-it text-[var(--ember)]">food</em>
           </h2>
-        </div>
+        </motion.div>
 
-        <div className="gt-glass mx-auto max-w-2xl p-6">
+        <motion.div
+          initial={{ opacity: 0, y: 40, scale: 0.94 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.72, ease: [0.2, 0.8, 0.2, 1] }}
+          className="gt-glass mx-auto max-w-2xl p-6"
+        >
           <div className="mb-4 flex items-center justify-between gap-2">
             <h3 className="font-display text-3xl">Live kitchen status</h3>
             <button onClick={playDemoTracker} className="rounded-full border border-[var(--line)] bg-white/5 px-3 py-1.5 text-xs font-bold hover:border-[var(--gold)]">
@@ -836,7 +909,7 @@ export function CustomerView({
           <p className="mt-4 text-center text-xs text-[var(--mut)]">
             {trackedOrder ? `Order ${trackedOrder.no} · ${money(trackedOrder.total)} · ${trackedOrder.status}` : 'Enter your mobile above or tap Live demo to preview.'}
           </p>
-        </div>
+        </motion.div>
       </section>
 
       {/* FOOTER */}
