@@ -298,10 +298,26 @@ export function CustomerView({
             <a href="#menu" className="gt-btn gt-btn-gold">
               Claim tonight's craving <ArrowRight className="size-4" />
             </a>
+            <a href="#booking" className="gt-btn gt-btn-ghost">
+              <CalendarDays className="size-4 text-[var(--gold)]" /> Book Events (5–10)
+            </a>
             <a href="#booklet" className="gt-btn gt-btn-ghost hidden md:inline-flex">
               Flip booklet
             </a>
           </motion.div>
+
+          <motion.a
+            href="#booking"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.48 }}
+            className="mt-4 inline-flex items-center gap-2 rounded-2xl border border-[var(--gold)]/30 bg-[var(--gold)]/[.08] px-3.5 py-2 text-xs text-[var(--cream)] transition hover:border-[var(--gold)]/60"
+          >
+            <Sparkles className="size-3.5 shrink-0 text-[var(--gold)]" />
+            <span>
+              <b className="text-[var(--gold)]">Private Event Room (5–10 people):</b> Birthdays, Anniversaries &amp; College Farewells available →
+            </span>
+          </motion.a>
 
           <motion.div
             initial={{ opacity: 0 }}
@@ -446,7 +462,7 @@ export function CustomerView({
           {[
             ['#specials', 'Specials', "Tonight's deals"],
             ['#booklet', 'Flip booklet', '12 real pages'],
-            ['#booking', 'Book a table', 'Reserve in seconds'],
+            ['#booking', 'Events & Tables', 'Birthdays · Farewells (5–10)'],
             ['#orders', 'Track order', 'Live status'],
           ].map(([href, title, sub], idx) => (
             <motion.a
