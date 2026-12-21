@@ -176,9 +176,9 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-svh bg-[var(--bg)] text-[var(--cream)]">
-      {/* Unified Glass Header */}
-      <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-[#090705]/85 backdrop-blur-xl">
+    <div className="min-h-svh bg-[var(--bg)] pt-[calc(74px+env(safe-area-inset-top,0px))] text-[var(--cream)]">
+      {/* Unified Fixed Glass Header (Accessible Everywhere) */}
+      <header className="fixed left-0 right-0 top-0 z-50 border-b border-[var(--line)] bg-[#090705]/90 pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl">
         <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-4 px-4 md:px-8">
           <button onClick={() => setView('customer')} className="flex items-center gap-3 text-left">
             <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-[var(--gold)] to-[var(--fire)] text-[#1a0c03] shadow-lg shadow-orange-600/30">
@@ -196,9 +196,10 @@ export default function App() {
             <nav className="hidden items-center gap-6 lg:flex">
               {[
                 ['#specials', 'Specials'],
+                ['#reviews', 'Reviews'],
                 ['#booklet', 'Booklet'],
                 ['#menu', 'Order'],
-                ['#booking', 'Book table'],
+                ['#booking', 'Events & Table'],
                 ['#orders', 'Track'],
               ].map(([href, label]) => (
                 <a key={href} href={href} className="text-xs font-semibold uppercase tracking-widest text-[var(--mut)] transition hover:text-[var(--cream)]">
@@ -243,7 +244,7 @@ export default function App() {
                 <button onClick={() => requestViewSwitch('admin')} className="hidden rounded-full border border-[var(--line)] px-3 py-2 text-xs font-bold text-[var(--mut)] hover:border-[var(--gold)] md:inline-flex">
                   Admin
                 </button>
-                <button onClick={() => setMobileNav(!mobileNav)} className="grid size-9 place-items-center rounded-full border border-[var(--line)] lg:hidden">
+                <button onClick={() => setMobileNav(!mobileNav)} aria-label="Toggle navigation menu" className="grid size-10 place-items-center rounded-full border border-[var(--line)] lg:hidden">
                   {mobileNav ? <X className="size-4" /> : <Menu className="size-4" />}
                 </button>
               </>
@@ -262,8 +263,9 @@ export default function App() {
           <div className="grid border-t border-[var(--line)] bg-[#120e0a] px-5 py-3 lg:hidden">
             {[
               ['#specials', 'Specials'],
-              ['#menu', 'Order'],
-              ['#booking', 'Book table'],
+              ['#reviews', 'Reviews'],
+              ['#menu', 'Order (81 Dishes)'],
+              ['#booking', 'Events & Private Room (5–10)'],
               ['#orders', 'Track order'],
             ].map(([href, label]) => (
               <a key={href} href={href} onClick={() => setMobileNav(false)} className="border-b border-[var(--line)] py-3 text-sm text-[var(--mut)]">

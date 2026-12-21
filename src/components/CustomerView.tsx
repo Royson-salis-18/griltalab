@@ -1011,16 +1011,76 @@ export function CustomerView({
       </section>
 
       {/* FOOTER */}
-      <footer className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] px-[6vw] py-8 text-xs text-[var(--mut)]">
-        <b className="font-display text-2xl tracking-wider text-[var(--cream)]">GRILL TALAB</b>
-        <span>Karkala Bus Stop, Sanoor · Open daily 12:45 PM – 11:00 PM · +91 82961 55489</span>
-        <div className="flex gap-2">
-          <button onClick={() => onSwitchView('cashier')} className="rounded-full border border-[var(--line)] px-3 py-1.5 font-bold hover:border-[var(--gold)]">
-            Cashier POS
-          </button>
-          <button onClick={() => onSwitchView('admin')} className="rounded-full border border-[var(--line)] px-3 py-1.5 font-bold hover:border-[var(--gold)]">
-            Admin
-          </button>
+      <footer className="relative z-10 border-t border-[var(--line)] bg-[#0b0805] px-5 pb-28 pt-14 text-xs text-[var(--mut)] md:px-[6vw] md:pb-12">
+        <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <div className="flex items-center gap-3">
+              <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-[var(--gold)] to-[var(--fire)] text-[#1a0c03]">
+                <Flame className="size-4" />
+              </span>
+              <div>
+                <b className="block font-display text-2xl leading-none tracking-wider text-[var(--cream)]">GRILL TALAB</b>
+                <small className="font-mono text-[9px] tracking-[.24em] text-[var(--gold)]">KARKALA</small>
+              </div>
+            </div>
+            <p className="mt-4 max-w-xs leading-relaxed">
+              Karkala's late-night charcoal grill, royal Mandi, crispy Zinger burgers &amp; chilled mojitos. Fired fresh daily until 11 PM.
+            </p>
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-[var(--gold)]/30 bg-[var(--gold)]/10 px-3 py-1 font-mono text-[10px] font-bold text-[var(--gold)]">
+              4.9★ Rated · 1,200+ Locals
+            </div>
+          </div>
+
+          <div>
+            <h4 className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[.22em] text-[var(--gold)]">Explore</h4>
+            <ul className="space-y-2.5">
+              <li><a href="#specials" className="transition hover:text-[var(--cream)]">Tonight's Heat</a></li>
+              <li><a href="#reviews" className="transition hover:text-[var(--cream)]">Guest Reviews</a></li>
+              <li><a href="#menu" className="transition hover:text-[var(--cream)]">Full Menu (81 Dishes)</a></li>
+              <li><a href="#booking" className="transition hover:text-[var(--cream)]">Events &amp; Private Room (5–10)</a></li>
+              <li><a href="#orders" className="transition hover:text-[var(--cream)]">Track Live Order</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[.22em] text-[var(--gold)]">Visit &amp; Events</h4>
+            <ul className="space-y-2.5">
+              <li className="flex items-start gap-2 text-[var(--cream)]/90">
+                <MapPin className="mt-0.5 size-3.5 shrink-0 text-[var(--gold)]" />
+                <span>Karkala Bus Stop, Sanoor, Karnataka</span>
+              </li>
+              <li>Open Daily · 12:45 PM – 11:00 PM</li>
+              <li>
+                <a href="tel:+918296155489" className="inline-flex items-center gap-1.5 font-bold text-[var(--gold)] hover:underline">
+                  <Phone className="size-3.5" /> +91 82961 55489
+                </a>
+              </li>
+              <li className="text-[11px]">Birthdays · Anniversaries · College Farewells (5–10 Guests)</li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="mb-4 font-mono text-[10px] font-bold uppercase tracking-[.22em] text-[var(--gold)]">Loyalty &amp; Staff</h4>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={onOpenRewards} className="rounded-full border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-3.5 py-2 font-bold text-[var(--gold)] hover:bg-[var(--gold)]/20">
+                Rewards Perks
+              </button>
+              <button onClick={() => onSwitchView('cashier')} className="rounded-full border border-[var(--line)] px-3.5 py-2 font-bold hover:border-[var(--gold)]">
+                Cashier POS
+              </button>
+              <button onClick={() => onSwitchView('admin')} className="rounded-full border border-[var(--line)] px-3.5 py-2 font-bold hover:border-[var(--gold)]">
+                Admin
+              </button>
+            </div>
+            <a href="#booking" className="gt-btn gt-btn-gold gt-btn-sm mt-4 inline-flex">
+              Book Private Room →
+            </a>
+          </div>
+        </div>
+
+        <div className="mx-auto mt-10 flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-6 text-[11px]">
+          <span>© {new Date().getFullYear()} Grill Talab Karkala. All rights reserved.</span>
+          <span>Eat. Earn. Repeat. · Protected POS &amp; Analytics</span>
         </div>
       </footer>
 
