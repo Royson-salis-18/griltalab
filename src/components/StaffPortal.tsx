@@ -323,22 +323,14 @@ export function StaffPortal({
   const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus>> = { New: 'Preparing', Preparing: 'Ready', Ready: 'Completed' };
 
   return (
-    <div className="min-h-svh bg-[#120e0a] pb-20 pt-24 text-[var(--cream)]">
-      <div className="mx-auto max-w-[1480px] px-4 md:px-10">
+    <div className="min-h-svh bg-[var(--bg)] pb-20 pt-24 text-[var(--ink)]">
+      <div className="mx-auto max-w-[1440px] px-4 md:px-10">
         {/* Header */}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="gt-kicker text-[10px]">{isAdmin ? 'Owner analytics & operations' : 'Live counter desk'}</span>
-            <h1 className="mt-2 font-display text-5xl leading-none md:text-7xl">
-              {isAdmin ? (
-                <>
-                  Admin <span className="font-serif-it text-[var(--ember)]">Dashboard</span>
-                </>
-              ) : (
-                <>
-                  Cashier <span className="font-serif-it text-[var(--ember)]">POS</span>
-                </>
-              )}
+            <span className="gt-kicker text-xs">{isAdmin ? 'Owner analytics & operations' : 'Live counter desk'}</span>
+            <h1 className="mt-1.5 font-display text-4xl font-medium leading-none md:text-5xl">
+              {isAdmin ? 'Admin Dashboard' : 'Cashier POS'}
             </h1>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -364,7 +356,7 @@ export function StaffPortal({
         </div>
 
         {/* Sub-tabs */}
-        <div className="no-scrollbar mb-6 flex flex-nowrap gap-2 overflow-x-auto rounded-2xl border border-[var(--line)] bg-white/[.03] p-1.5 sm:flex-wrap">
+        <div className="no-scrollbar mb-6 flex flex-nowrap gap-1.5 overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--surface)] p-1.5 sm:flex-wrap">
           {[
             ['pos', 'POS Billing', false],
             ['analytics', 'Analytics', true],
@@ -378,8 +370,8 @@ export function StaffPortal({
               <button
                 key={String(id)}
                 onClick={() => setTab(id as PortalTab)}
-                className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
-                  tab === id ? 'bg-gradient-to-r from-[#ffd98f] to-[#ff6a2b] text-[#1a0c03]' : 'text-[var(--mut)] hover:text-white'
+                className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors ${
+                  tab === id ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'text-[var(--mut)] hover:text-[var(--ink)]'
                 }`}
               >
                 {label}
@@ -398,9 +390,9 @@ export function StaffPortal({
             ['Points & perks', totalPts.toLocaleString('en-IN'), `${totalUsedPts} pts redeemed`],
           ].map(([lbl, val, sub]) => (
             <div key={lbl} className="gt-glass p-4">
-              <small className="text-[10px] font-bold uppercase tracking-widest text-[var(--mut)]">{lbl}</small>
-              <b className="mt-1.5 block font-display text-3xl text-[var(--gold)] md:text-4xl">{val}</b>
-              <span className="mt-1 block text-[11px] text-[var(--mut)]">{sub}</span>
+              <small className="text-xs font-medium text-[var(--mut)]">{lbl}</small>
+              <b className="mt-1.5 block font-display text-3xl font-semibold text-[var(--ink)] tabular-nums md:text-4xl">{val}</b>
+              <span className="mt-1 block text-xs text-[var(--mut)] tabular-nums">{sub}</span>
             </div>
           ))}
         </div>
@@ -427,8 +419,8 @@ export function StaffPortal({
               </div>
 
               {posMem ? (
-                <div className="mt-2 inline-block rounded-full border border-[var(--gold)]/35 bg-[var(--gold)]/10 px-3 py-1 text-xs">
-                  👋 {posMem.name} · <b className="text-[var(--gold)]">{posMem.points} pts</b>
+                <div className="mt-2 inline-block rounded-lg border border-[var(--line-strong)] bg-[var(--surface-raised)] px-3 py-1 text-xs tabular-nums">
+                  {posMem.name} · <b className="text-[var(--accent)]">{posMem.points} pts</b>
                 </div>
               ) : cleanPhone.length === 10 ? (
                 <div className="mt-2 inline-block rounded-full border border-emerald-400/35 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-200">
@@ -757,7 +749,7 @@ export function StaffPortal({
                       </span>
                     )}
                     <i
-                      className="block w-full max-w-[38px] rounded-t-lg bg-gradient-to-t from-[var(--fire)] to-[var(--gold)]"
+                      className={`block w-full max-w-[38px] rounded-t-md ${d.rev === maxDayRev && d.rev > 0 ? 'bg-[var(--accent)]' : 'bg-white/20'}`}
                       style={{ height: `${Math.max(d.rev ? 12 : 3, (d.rev / maxDayRev) * 78)}%` }}
                     />
                   </div>
@@ -786,7 +778,7 @@ export function StaffPortal({
                       <div key={h.hour} className="flex h-full flex-col items-center justify-end gap-1" title={`${h.label}: ${h.count} orders · ${money(h.rev)}`}>
                         {h.count > 0 && <span className="text-[9px] font-bold text-[var(--gold)]">{h.count}</span>}
                         <i
-                          className="block w-full rounded-t-md bg-gradient-to-t from-[var(--ember)]/70 to-[var(--gold)]"
+                          className={`block w-full rounded-t-sm ${h.rev === maxHourRev && h.rev > 0 ? 'bg-[var(--accent)]' : 'bg-white/20'}`}
                           style={{ height: `${Math.max(h.rev ? 14 : 4, (h.rev / maxHourRev) * 82)}%` }}
                         />
                       </div>
@@ -811,8 +803,8 @@ export function StaffPortal({
                 {topDishes.map(([name, info]) => (
                   <div key={name} className="grid grid-cols-[140px_1fr_54px] items-center gap-3 text-xs">
                     <span className="truncate">{name}</span>
-                    <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
-                      <div className="h-full rounded-full bg-gradient-to-r from-[var(--gold)] to-[var(--fire)]" style={{ width: `${(info.qty / (topDishes[0]?.[1].qty || 1)) * 100}%` }} />
+                    <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                      <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${(info.qty / (topDishes[0]?.[1].qty || 1)) * 100}%` }} />
                     </div>
                     <b className="text-right text-[var(--gold)]">{info.qty} pcs</b>
                   </div>

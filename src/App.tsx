@@ -176,10 +176,10 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-svh bg-[var(--bg)] pt-[calc(74px+env(safe-area-inset-top,0px))] text-[var(--cream)]">
-      {/* Unified Fixed Glass Header (Accessible Everywhere) */}
-      <header className="fixed left-0 right-0 top-0 z-50 border-b border-[var(--line)] bg-[#090705]/90 pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl">
-        <div className="mx-auto flex h-[74px] max-w-[1480px] items-center justify-between gap-4 px-4 md:px-10">
+    <div className="min-h-svh bg-[var(--bg)] pt-[calc(72px+env(safe-area-inset-top,0px))] text-[var(--ink)]">
+      {/* Unified Fixed Header */}
+      <header className="fixed left-0 right-0 top-0 z-50 border-b border-[var(--line)] bg-[#0d0b09]/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md">
+        <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 md:px-10">
           <a
             href="#top"
             onClick={(e) => {
@@ -188,15 +188,15 @@ export default function App() {
               setView('customer');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex cursor-pointer items-center gap-3 text-left transition hover:opacity-90"
+            className="flex cursor-pointer items-center gap-3 text-left transition-opacity hover:opacity-85"
           >
-            <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-[var(--gold)] to-[var(--fire)] text-[#1a0c03] shadow-lg shadow-orange-600/30">
-              <Flame className="size-5" />
+            <span className="grid size-9 place-items-center rounded-lg bg-[var(--accent)] text-[var(--accent-ink)]">
+              <Flame className="size-4" strokeWidth={1.75} />
             </span>
             <span>
-              <strong className="block font-display text-2xl leading-none tracking-wider">GRILL TALAB</strong>
-              <small className="block font-mono text-[9px] tracking-[.26em] text-[var(--mut)]">
-                {view === 'customer' ? 'KARKALA' : view === 'cashier' ? 'CASHIER POS' : 'OWNER ANALYTICS'}
+              <strong className="block font-display text-lg font-semibold leading-none tracking-tight">Grill Talab</strong>
+              <small className="mt-0.5 block text-[11px] text-[var(--mut)]">
+                {view === 'customer' ? 'Karkala' : view === 'cashier' ? 'Cashier POS' : 'Owner analytics'}
               </small>
             </span>
           </a>
@@ -207,23 +207,23 @@ export default function App() {
                 ['#specials', 'Specials'],
                 ['#reviews', 'Reviews'],
                 ['#booklet', 'Booklet'],
-                ['#menu', 'Order'],
+                ['#menu', 'Menu'],
                 ['#booking', 'Events & Table'],
                 ['#orders', 'Track'],
               ].map(([href, label]) => (
-                <a key={href} href={href} className="text-xs font-semibold uppercase tracking-widest text-[var(--mut)] transition hover:text-[var(--cream)]">
+                <a key={href} href={href} className="text-sm font-medium text-[var(--ink-2)] transition-colors hover:text-[var(--ink)]">
                   {label}
                 </a>
               ))}
             </nav>
           ) : (
-            <div className="flex gap-1 rounded-full border border-[var(--line)] bg-white/5 p-1">
+            <div className="flex gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-1">
               {(['cashier', 'admin'] as const).map((mode) => (
                 <button
                   key={mode}
                   onClick={() => requestViewSwitch(mode)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-bold capitalize ${
-                    view === mode ? 'bg-gradient-to-r from-[#ffd98f] to-[#ff6a2b] text-[#1a0c03]' : 'text-[var(--mut)]'
+                  className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                    view === mode ? 'bg-[var(--surface-raised)] text-[var(--ink)]' : 'text-[var(--mut)] hover:text-[var(--ink)]'
                   }`}
                 >
                   {mode === 'cashier' ? 'Cashier POS' : 'Admin'}
@@ -237,47 +237,47 @@ export default function App() {
               <>
                 <button
                   onClick={() => setRewardsOpen(true)}
-                  className="hidden items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/5 px-3.5 py-2 text-xs font-bold sm:inline-flex"
+                  className="hidden items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink-2)] tabular-nums transition-colors hover:border-[var(--line-strong)] hover:text-[var(--ink)] sm:inline-flex"
                 >
-                  <Gift className="size-3.5 text-[var(--gold)]" /> {myPoints} pts
+                  <Gift className="size-4 text-[var(--mut)]" strokeWidth={1.5} /> {myPoints} pts
                 </button>
                 <button
                   onClick={() => setCartOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ffd98f] to-[#ff6a2b] px-4 py-2 text-xs font-extrabold text-[#1a0c03]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-ink)] tabular-nums transition-colors hover:bg-[#eab05c]"
                 >
-                  <ShoppingBag className="size-3.5" /> Bag {cartCount}
+                  <ShoppingBag className="size-4" strokeWidth={1.75} /> Bag {cartCount}
                 </button>
-                <button onClick={() => requestViewSwitch('cashier')} className="hidden rounded-full border border-[var(--line)] px-3 py-2 text-xs font-bold text-[var(--mut)] hover:border-[var(--gold)] md:inline-flex">
+                <button onClick={() => requestViewSwitch('cashier')} className="hidden rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--mut)] transition-colors hover:text-[var(--ink)] md:inline-flex">
                   Cashier
                 </button>
-                <button onClick={() => requestViewSwitch('admin')} className="hidden rounded-full border border-[var(--line)] px-3 py-2 text-xs font-bold text-[var(--mut)] hover:border-[var(--gold)] md:inline-flex">
+                <button onClick={() => requestViewSwitch('admin')} className="hidden rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--mut)] transition-colors hover:text-[var(--ink)] md:inline-flex">
                   Admin
                 </button>
-                <button onClick={() => setMobileNav(!mobileNav)} aria-label="Toggle navigation menu" className="grid size-10 place-items-center rounded-full border border-[var(--line)] lg:hidden">
-                  {mobileNav ? <X className="size-4" /> : <Menu className="size-4" />}
+                <button onClick={() => setMobileNav(!mobileNav)} aria-label="Toggle navigation menu" className="grid size-10 place-items-center rounded-lg border border-[var(--line)] bg-[var(--surface)] lg:hidden">
+                  {mobileNav ? <X className="size-4" strokeWidth={1.5} /> : <Menu className="size-4" strokeWidth={1.5} />}
                 </button>
               </>
             ) : (
               <button
                 onClick={lockStaffPortal}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/5 px-3 py-2 text-xs font-bold text-[var(--gold)] hover:border-[var(--gold)]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--line-strong)]"
               >
-                <LockKeyhole className="size-3.5" /> Lock
+                <LockKeyhole className="size-4 text-[var(--mut)]" strokeWidth={1.5} /> Lock
               </button>
             )}
           </div>
         </div>
 
         {mobileNav && view === 'customer' && (
-          <div className="grid border-t border-[var(--line)] bg-[#120e0a] px-5 py-3 lg:hidden">
+          <div className="grid border-t border-[var(--line)] bg-[var(--surface)] px-5 py-3 lg:hidden">
             {[
               ['#specials', 'Specials'],
               ['#reviews', 'Reviews'],
-              ['#menu', 'Order (81 Dishes)'],
+              ['#menu', 'Menu (81 dishes)'],
               ['#booking', 'Events & Private Room (5–10)'],
               ['#orders', 'Track order'],
             ].map(([href, label]) => (
-              <a key={href} href={href} onClick={() => setMobileNav(false)} className="border-b border-[var(--line)] py-3 text-sm text-[var(--mut)]">
+              <a key={href} href={href} onClick={() => setMobileNav(false)} className="border-b border-[var(--line)] py-3 text-sm text-[var(--ink-2)]">
                 {label}
               </a>
             ))}
@@ -286,27 +286,19 @@ export default function App() {
                 setMobileNav(false);
                 requestViewSwitch('cashier');
               }}
-              className="border-b border-[var(--line)] py-3 text-left text-sm font-bold text-[var(--gold)]"
+              className="border-b border-[var(--line)] py-3 text-left text-sm font-medium text-[var(--accent)]"
             >
-              Cashier POS →
+              Cashier POS
             </button>
             <button
               onClick={() => {
                 setMobileNav(false);
                 requestViewSwitch('admin');
               }}
-              className="py-3 text-left text-sm font-bold text-[var(--gold)]"
+              className="py-3 text-left text-sm font-medium text-[var(--accent)]"
             >
-              Admin Analytics →
+              Admin analytics
             </button>
-            {view !== 'customer' && (
-              <button
-                onClick={lockStaffPortal}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/5 px-3 py-2 text-xs font-bold text-[var(--gold)] hover:border-[var(--gold)]"
-              >
-                <LockKeyhole className="size-3.5" /> Lock
-              </button>
-            )}
           </div>
         )}
       </header>
@@ -346,11 +338,11 @@ export default function App() {
           onPlaceCounterOrder={(p) => {
             const ord = createOrder({ ...p, channel: 'counter' });
             setReceiptOrder(ord);
-            toast.success(`Bill ${ord.no} saved!`);
+            toast.success(`Bill ${ord.no} saved`);
           }}
           onUpdateOrderStatus={(no, status) => {
             setOrders((prev) => prev.map((o) => (o.no === no ? { ...o, status } : o)));
-            toast.success(`${no} → ${status}`);
+            toast.success(`${no} marked ${status}`);
           }}
           onAdjustPoints={(phone, name, delta) => {
             setMembers((prev) => {
@@ -361,15 +353,15 @@ export default function App() {
           }}
           onRedeemPerk={(phone, pts) => {
             setMembers((prev) => ({ ...prev, [phone]: { ...prev[phone], points: Math.max(0, prev[phone].points - pts) } }));
-            toast.success('Perk redeemed!');
+            toast.success('Perk redeemed');
           }}
           onSetBoost={(key) => {
             setBoost(key ? { key, day: todayStr() } : null);
-            toast.success(key ? '2× Boost active today!' : 'Boost cleared');
+            toast.success(key ? '2x boost active today' : 'Boost cleared');
           }}
           onConfirmBooking={(id) => {
             setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, status: 'Confirmed' } : b)));
-            toast.success('Booking confirmed!');
+            toast.success('Booking confirmed');
           }}
           onOpenReceipt={setReceiptOrder}
           onSeedSample={() => {
@@ -424,7 +416,7 @@ export default function App() {
           setCart([]);
           setCheckoutOpen(false);
           setReceiptOrder(ord);
-          toast.success(`Order ${ord.no} sent to the grill!`);
+          toast.success(`Order ${ord.no} sent to kitchen`);
         }}
       />
 

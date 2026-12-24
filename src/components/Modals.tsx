@@ -129,26 +129,26 @@ export function BagDrawer({
             {cart.length > 0 && (
               <div className="border-t border-[var(--line)] p-6">
                 {/* Goal-Gradient Loyalty Progress */}
-                <div className="mb-3 rounded-xl border border-[var(--gold)]/30 bg-[var(--gold)]/[.07] p-3 text-xs">
-                  <div className="flex justify-between font-semibold">
-                    <span className="text-[var(--gold)]">
+                <div className="mb-3 rounded-xl border border-[var(--line-strong)] bg-[var(--surface-raised)] p-3 text-xs">
+                  <div className="flex justify-between font-medium">
+                    <span className="text-[var(--accent)]">
                       {projectedPts >= nextPerk.pts
-                        ? `🎉 Unlocked: ${nextPerk.label}!`
+                        ? `Unlocked: ${nextPerk.label}`
                         : `${nextPerk.pts - projectedPts} pts away from ${nextPerk.label}`}
                     </span>
-                    <span className="font-mono text-[10px] text-[var(--mut)]">
+                    <span className="font-mono text-[11px] text-[var(--mut)] tabular-nums">
                       {projectedPts}/{nextPerk.pts}
                     </span>
                   </div>
                   <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
-                    <div className="h-full rounded-full bg-gradient-to-r from-[var(--gold)] to-[var(--fire)] transition-all" style={{ width: `${perkPct}%` }} />
+                    <div className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-300" style={{ width: `${perkPct}%` }} />
                   </div>
                 </div>
 
                 {/* Smart 1-Tap Modifier Upsell */}
                 {onAddQuick && upsellIds.length > 0 && (
                   <div className="mb-3">
-                    <small className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-[var(--mut)]">
+                    <small className="mb-1.5 block text-xs text-[var(--mut)]">
                       Complete your meal
                     </small>
                     <div className="flex flex-wrap gap-1.5">
@@ -288,9 +288,9 @@ export function RewardsModal({
         <button onClick={onClose} className="absolute right-4 top-4 grid size-8 place-items-center rounded-full border border-[var(--line)] bg-white/5">
           <X className="size-4" />
         </button>
-        <span className="gt-kicker text-[10px]">Grill Talab Rewards</span>
-        <h3 className="mt-2 font-display text-4xl">
-          Eat. Earn. <span className="font-serif-it text-[var(--gold)]">Repeat.</span>
+        <span className="gt-kicker text-xs">Grill Talab Rewards</span>
+        <h3 className="mt-2 font-display text-3xl font-medium">
+          Eat. Earn. Repeat
         </h3>
 
         <div className="mt-4 grid grid-cols-2 gap-2">
